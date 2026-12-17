@@ -1,0 +1,93 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --color-christmas-red: #a51d2d;
+    --color-emerald: #176b45;
+    --color-forest: #123c2d;
+    --color-gold: #d6b76c;
+    --color-snow: #fffdf8;
+    --color-cream: #f5f0e6;
+    --color-navy: #17243a;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: #fffdf8;
+    color: #17243a;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: 'Playfair Display', Georgia, serif;
+  }
+}
+
+@layer components {
+  .card-festive {
+    @apply rounded-2xl border border-christmas-gold/25 bg-white shadow-card transition-all duration-200;
+  }
+
+  .card-festive-hover {
+    @apply card-festive hover:border-christmas-gold/50 hover:shadow-festive;
+  }
+
+  .btn-emerald {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-christmas-emerald px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-christmas-forest focus:outline-none focus:ring-2 focus:ring-christmas-emerald/50 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-gold {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gold-gradient px-4 py-2.5 text-sm font-semibold text-christmas-navy shadow-gold transition-all duration-200 hover:brightness-105 focus:outline-none focus:ring-2 focus:ring-christmas-gold focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-crimson {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-crimson-gradient px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-christmas-red/50 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-christmas-navy/15 bg-white px-4 py-2.5 text-sm font-semibold text-christmas-navy transition-all duration-200 hover:border-christmas-gold hover:bg-christmas-cream/60 focus:outline-none focus:ring-2 focus:ring-christmas-gold/50 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .input-festive {
+    @apply w-full rounded-xl border border-christmas-navy/15 bg-white px-3.5 py-2.5 text-sm text-christmas-navy placeholder:text-christmas-navy/40 transition-colors focus:border-christmas-emerald focus:outline-none focus:ring-2 focus:ring-christmas-emerald/20;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f5f0e6;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(23, 36, 58, 0.2);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(23, 107, 69, 0.45);
+}
