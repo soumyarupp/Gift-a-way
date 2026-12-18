@@ -30,7 +30,7 @@ import type {
 import { formatDateTime } from '@/utils/cn';
 
 export function SmartMatchingPage() {
-  const { user, apiMode } = useAuth();
+  const { user } = useAuth();
   const { showToast } = useToast();
 
   const [events, setEvents] = useState<SecretSantaEvent[]>([]);
@@ -95,7 +95,7 @@ export function SmartMatchingPage() {
         setCelebrate(true);
         showToast({
           title: 'Secret Santa Draw Complete!',
-          description: 'Perfect bipartite matching verified. Assignments remain privately sealed.',
+          description: 'Everyone is matched! Your Secret Santa pairings are sealed and ready.',
           variant: 'success',
         });
         window.setTimeout(() => setCelebrate(false), 3200);
@@ -133,12 +133,10 @@ export function SmartMatchingPage() {
             Smart Matching Engine
           </span>
           <h1 className="mt-2 font-display text-2xl sm:text-3xl font-bold text-christmas-navy">
-            Bipartite Gift Draw Orchestrator
+            Magic Gift Draw
           </h1>
           <p className="text-sm text-christmas-navy/65 mt-1">
-            {apiMode === 'mock'
-              ? 'Running Frontend Demo Bipartite Matcher — Production runs Hopcroft–Karp in Python on AWS Lambda.'
-              : 'Connected to AWS Lambda Hopcroft–Karp matching microservice via API Gateway.'}
+            Shake the snow globe, sprinkle some Christmas magic, and let the elves pair up your Secret Santas!
           </p>
         </div>
 
@@ -170,9 +168,9 @@ export function SmartMatchingPage() {
               accent="emerald"
             />
             <StatCard
-              title="Valid Possible Edges"
+              title="Eligible Gift Pairings"
               value={statusData.validEdges}
-              subtitle={`Out of ${statusData.totalPossibleEdges} non-self pairs`}
+              subtitle={`Out of ${statusData.totalPossibleEdges} gift combinations`}
               icon={Sparkles}
               accent="gold"
             />
@@ -184,7 +182,7 @@ export function SmartMatchingPage() {
               accent="crimson"
             />
             <StatCard
-              title="Algorithm Status"
+              title="Draw Status"
               value={
                 statusData.status === 'Valid Perfect Matching'
                   ? 'Perfect'
@@ -218,7 +216,7 @@ export function SmartMatchingPage() {
                   <StatusBadge status={statusData.status} />
                   {statusData.isDemoSimulation && (
                     <span className="rounded-full border border-christmas-gold/45 bg-christmas-gold-light px-2.5 py-0.5 text-[11px] font-semibold text-christmas-navy">
-                      Frontend Demo Simulation (Production: AWS Lambda Hopcroft–Karp)
+                      Elf-Approved Fair Draw · Private &amp; Secret
                     </span>
                   )}
                 </div>
@@ -259,7 +257,7 @@ export function SmartMatchingPage() {
                 {running && (
                   <div className="pt-2 max-w-md">
                     <div className="flex justify-between text-xs font-semibold text-christmas-emerald mb-1">
-                      <span>Running bipartite Hopcroft–Karp validation...</span>
+                      <span>Sprinkling holiday magic &amp; pairing Secret Santas...</span>
                       <span>{progress}%</span>
                     </div>
                     <div className="h-2.5 w-full overflow-hidden rounded-full bg-christmas-cream">
@@ -297,15 +295,15 @@ export function SmartMatchingPage() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <h2 className="font-display text-xl font-bold text-christmas-navy">
-                  Bipartite Feasibility Graph (Givers → Receivers)
+                  Secret Santa Pairing Map (Givers → Receivers)
                 </h2>
                 <p className="text-xs text-christmas-navy/65">
-                  Displays eligible emerald/gold paths and forbidden crimson restrictions. Individual matched pairs are intentionally redacted for privacy.
+                  Displays eligible emerald/gold paths and forbidden crimson restrictions. Individual matched pairs are intentionally hidden for privacy.
                 </p>
               </div>
               <span className="inline-flex items-center gap-1.5 rounded-xl bg-christmas-cream px-3 py-1.5 text-xs font-semibold text-christmas-navy">
                 <Lock className="h-3.5 w-3.5 text-christmas-emerald" />
-                Zero-Knowledge Shield Active
+                Secret Santa Privacy Shield
               </span>
             </div>
 

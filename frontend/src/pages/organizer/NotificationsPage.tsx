@@ -70,7 +70,7 @@ export function NotificationsPage() {
         message,
       });
       showToast({
-        title: 'Notification dispatched via Amazon SES',
+        title: 'Holiday notification sent',
         description: `Template "${type}" queued for ${recipientEmail}.`,
         variant: 'success',
       });
@@ -96,7 +96,7 @@ export function NotificationsPage() {
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-christmas-gold-light px-3 py-1 text-xs font-bold text-christmas-navy border border-christmas-gold/40">
             <Mail className="h-3.5 w-3.5 text-christmas-gold-dark" />
-            Amazon SES Integration Ready
+            Holiday Mailer Ready
           </span>
           <h1 className="mt-2 font-display text-2xl sm:text-3xl font-bold text-christmas-navy">
             Notification Center
@@ -144,7 +144,7 @@ export function NotificationsPage() {
           <div className="border-b border-christmas-cream px-6 py-4 flex items-center gap-2">
             <Bell className="h-4 w-4 text-christmas-emerald" />
             <h2 className="font-display text-lg font-bold text-christmas-navy">
-              Amazon SES Dispatch History ({filtered.length})
+              Notification Dispatch History ({filtered.length})
             </h2>
           </div>
           <div className="overflow-x-auto">
@@ -154,7 +154,7 @@ export function NotificationsPage() {
                   <th className="px-5 py-3">Type</th>
                   <th className="px-5 py-3">Recipient</th>
                   <th className="px-5 py-3">Subject & Event</th>
-                  <th className="px-5 py-3">SES Message ID</th>
+                  <th className="px-5 py-3">Message ID</th>
                   <th className="px-5 py-3">Status</th>
                   <th className="px-5 py-3">Sent At</th>
                 </tr>
@@ -193,7 +193,7 @@ export function NotificationsPage() {
       <Modal
         open={composeOpen}
         onClose={() => setComposeOpen(false)}
-        title="Dispatch Amazon SES Notification"
+        title="Send Holiday Notification"
         subtitle="Send an automated template notification without revealing assignment secrets."
       >
         <form onSubmit={handleSend} className="space-y-4">
@@ -283,7 +283,7 @@ export function NotificationsPage() {
             </button>
             <button type="submit" disabled={sending} className="btn-gold">
               <Send className="h-4 w-4" />
-              {sending ? 'Sending...' : 'Send via SES'}
+              {sending ? 'Sending...' : 'Send Notification'}
             </button>
           </div>
         </form>

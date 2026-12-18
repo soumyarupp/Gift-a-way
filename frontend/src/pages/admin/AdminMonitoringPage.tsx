@@ -49,13 +49,13 @@ export function AdminMonitoringPage() {
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-christmas-emerald-light px-3 py-1 text-xs font-bold text-christmas-emerald">
             <ShieldCheck className="h-3.5 w-3.5" />
-            Amazon CloudWatch Ready · PII & Pairings Redacted
+            Privacy-Safe Monitoring · Pairings Hidden
           </span>
           <h1 className="mt-2 font-display text-2xl sm:text-3xl font-bold text-christmas-navy">
-            System Monitoring & Telemetry
+            System Monitoring &amp; Activity
           </h1>
           <p className="text-sm text-christmas-navy/65 mt-1">
-            Monitor API Gateway requests, AWS Lambda matcher executions, DynamoDB capacity, and Amazon SES delivery health.
+            Monitor platform requests, gift draw runs, storage health, and holiday email delivery.
           </p>
         </div>
 
@@ -75,23 +75,23 @@ export function AdminMonitoringPage() {
           accent="emerald"
         />
         <StatCard
-          title="Lambda Status"
+          title="Draw Engine"
           value={data.lambdaHealth}
-          subtitle="Hopcroft–Karp & Reconciler"
+          subtitle="Magic Draw &amp; Dropout Helper"
           icon={Cpu}
           accent="gold"
         />
         <StatCard
-          title="DynamoDB Status"
+          title="Data Store"
           value={data.dynamodbStatus}
-          subtitle="4 operational tables"
+          subtitle="4 active collections"
           icon={Database}
           accent="navy"
         />
         <StatCard
-          title="API Error Rate"
+          title="Error Rate"
           value={`${data.apiErrorRate}%`}
-          subtitle={`SES bounce rate ${data.sesBounceRate}%`}
+          subtitle={`Mail bounce rate ${data.sesBounceRate}%`}
           icon={AlertTriangle}
           accent="crimson"
         />
@@ -102,7 +102,7 @@ export function AdminMonitoringPage() {
         <div className="flex items-center justify-between mb-4">
           <div>
             <h2 className="font-display text-lg font-bold text-christmas-navy">
-              API Gateway Traffic & Errors (24h)
+              Platform Traffic &amp; Errors (24h)
             </h2>
             <p className="text-xs text-christmas-navy/60">
               Requests per 4-hour window across all authenticated endpoints
@@ -144,7 +144,7 @@ export function AdminMonitoringPage() {
           <div className="border-b border-christmas-cream px-5 py-4 flex items-center gap-2">
             <Cpu className="h-4 w-4 text-christmas-emerald" />
             <h2 className="font-display text-lg font-bold text-christmas-navy">
-              Lambda Matching & Worker Executions
+              Recent Draw &amp; Mailer Runs
             </h2>
           </div>
           <div className="overflow-x-auto">
@@ -184,7 +184,7 @@ export function AdminMonitoringPage() {
           <div className="border-b border-christmas-cream px-5 py-4 flex items-center gap-2">
             <Mail className="h-4 w-4 text-christmas-gold-dark" />
             <h2 className="font-display text-lg font-bold text-christmas-navy">
-              Amazon SES Notification Health
+              Holiday Email Delivery Health
             </h2>
           </div>
           <div className="p-4 space-y-3">
@@ -216,7 +216,7 @@ export function AdminMonitoringPage() {
         <div className="border-b border-christmas-cream px-5 py-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-display text-lg font-bold text-christmas-navy">
-              Recent CloudWatch System Logs
+              Recent System Logs
             </h2>
             <p className="text-xs text-christmas-navy/60">
               Secret Santa pairings are never logged or exposed in operational telemetry.

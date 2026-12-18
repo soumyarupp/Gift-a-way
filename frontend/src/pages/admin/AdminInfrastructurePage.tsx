@@ -2,52 +2,45 @@ import { useEffect, useState } from 'react';
 import { Cloud, Database, Lock, Server } from 'lucide-react';
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
 import { StatusBadge } from '@/components/ui/StatusBadge';
-import { ENV } from '@/config/env';
 import { analyticsService } from '@/services/analytics';
 import type { SystemMonitoringData } from '@/types';
 
-const AWS_SERVICES = [
+const PLATFORM_SERVICES = [
   {
-    service: 'AWS Amplify',
-    role: 'Frontend Hosting & CI/CD',
+    service: 'Web Portal',
+    role: 'Holiday Exchange Interface',
     status: 'Healthy',
-    detail: 'Serving React + Vite bundle via CloudFront edge.',
+    detail: 'Serving Gift-A-Way organizer and participant experiences.',
   },
   {
-    service: 'Amazon Cognito',
-    role: 'Identity & Role-Based JWT Auth',
+    service: 'Member Accounts',
+    role: 'Sign-In & Role Access',
     status: 'Healthy',
-    detail: `User Pool ${ENV.AWS.COGNITO_USER_POOL_ID}`,
+    detail: 'Private account verification and role permissions.',
   },
   {
-    service: 'Amazon API Gateway',
-    role: 'REST API Routing & Throttling',
+    service: 'Magic Gift Draw',
+    role: 'Pairing & Dropout Helper',
     status: 'Healthy',
-    detail: ENV.API_BASE_URL,
+    detail: 'Fair Secret Santa matching with strict privacy boundaries.',
   },
   {
-    service: 'AWS Lambda (Python)',
-    role: 'Hopcroft–Karp Matching & Dropout Reassignment',
+    service: 'Exchange Storage',
+    role: 'Events, Wishlists & Sealed Pairings',
     status: 'Healthy',
-    detail: 'Zero-leak execution with KMS-encrypted DynamoDB writes.',
+    detail: 'Keeping participant wishlists and gift assignments isolated.',
   },
   {
-    service: 'Amazon DynamoDB',
-    role: 'NoSQL Operational & Encrypted Assignment Store',
-    status: 'Healthy',
-    detail: 'On-demand capacity mode across 4 tables.',
-  },
-  {
-    service: 'Amazon SES',
-    role: 'Transactional Holiday Notifications',
+    service: 'Holiday Mailer',
+    role: 'Invitations & Reminders',
     status: 'Healthy',
     detail: 'Invites, assignment ready alerts, and wishlist nudges.',
   },
   {
-    service: 'Amazon CloudWatch',
-    role: 'Metrics, Alarms & Redacted Audit Logs',
+    service: 'Activity Monitor',
+    role: 'Health & Redacted Audit Logs',
     status: 'Healthy',
-    detail: 'Monitoring latency and error thresholds.',
+    detail: 'Tracking reliability without exposing secret pairings.',
   },
 ];
 
@@ -70,15 +63,15 @@ export function AdminInfrastructurePage() {
     <div className="space-y-6">
       <div>
         <h1 className="font-display text-2xl sm:text-3xl font-bold text-christmas-navy">
-          AWS Service Architecture & DynamoDB
+          Platform Services &amp; Data Health
         </h1>
         <p className="text-sm text-christmas-navy/65 mt-1">
-          Service health, DynamoDB read/write utilization, and security boundary overview.
+          Service health, storage activity, and Secret Santa privacy overview.
         </p>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {AWS_SERVICES.map((svc) => (
+        {PLATFORM_SERVICES.map((svc) => (
           <div key={svc.service} className="card-festive p-5 space-y-2.5">
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-2 font-display text-lg font-bold text-christmas-navy">
@@ -98,12 +91,12 @@ export function AdminInfrastructurePage() {
           <div className="flex items-center gap-2">
             <Database className="h-4 w-4 text-christmas-emerald" />
             <h2 className="font-display text-lg font-bold text-christmas-navy">
-              DynamoDB Table Operations
+              Data Store Activity
             </h2>
           </div>
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-christmas-emerald">
             <Lock className="h-3.5 w-3.5" />
-            Encrypted at Rest (AWS KMS)
+            Private &amp; Protected
           </span>
         </div>
         <div className="overflow-x-auto">

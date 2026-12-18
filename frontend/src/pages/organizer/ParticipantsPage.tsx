@@ -153,7 +153,7 @@ export function ParticipantsPage() {
       message: `Join using invite code ${selectedEvent.inviteCode} before ${selectedEvent.registrationDeadline}.`,
     });
     showToast({
-      title: 'Invitation email queued (Amazon SES)',
+      title: 'Invitation email queued',
       description: `Sent to ${p.email}`,
       variant: 'success',
     });
@@ -230,7 +230,7 @@ export function ParticipantsPage() {
           <button
             type="button"
             onClick={() =>
-              exportParticipantsToCsv(filtered, selectedEvent?.name || 'santasort-event')
+              exportParticipantsToCsv(filtered, selectedEvent?.name || 'gift-a-way-event')
             }
             disabled={filtered.length === 0}
             className="btn-outline"

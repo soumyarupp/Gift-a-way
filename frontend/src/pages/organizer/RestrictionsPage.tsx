@@ -68,7 +68,7 @@ export function RestrictionsPage() {
     if (giverId === recipientId) {
       showToast({
         title: 'Self-assignment automatically prevented',
-        description: 'Participants can never draw themselves in SantaSort.',
+        description: 'Participants can never draw themselves in Gift-A-Way.',
         variant: 'warning',
       });
       return;
@@ -302,10 +302,10 @@ export function RestrictionsPage() {
           <div className="lg:col-span-7 card-festive p-5 space-y-4">
             <div>
               <h2 className="font-display text-lg font-bold text-christmas-navy">
-                Bipartite Constraint Graph
+                Gift Pairing Map
               </h2>
               <p className="text-xs text-christmas-navy/65">
-                Inspect allowed emerald connections and dashed crimson restriction lines before running Smart Matching.
+                Inspect allowed emerald connections and dashed crimson restriction lines before running Magic Gift Draw.
               </p>
             </div>
             <BipartiteGraph

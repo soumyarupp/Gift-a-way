@@ -48,7 +48,7 @@ export function SettingsPage() {
           Organizer Settings
         </h1>
         <p className="text-sm text-christmas-navy/65 mt-1">
-          Configure organizer profile, event defaults, notification rules, and AWS integration settings.
+          Configure your organizer profile, event defaults, and holiday notification preferences.
         </p>
       </div>
 
@@ -84,7 +84,7 @@ export function SettingsPage() {
             </div>
           </div>
           <p className="text-xs text-christmas-navy/60">
-            Cognito Account Email: <span className="font-semibold">{user?.email}</span>
+            Account Email: <span className="font-semibold">{user?.email}</span>
           </p>
         </div>
 
@@ -152,7 +152,7 @@ export function SettingsPage() {
             <label className="flex items-center justify-between gap-4 rounded-xl border border-christmas-cream p-3 cursor-pointer">
               <div>
                 <p className="font-semibold text-christmas-navy">
-                  Auto-send Amazon SES Wishlist Reminders
+                  Auto-send Holiday Wishlist Reminders
                 </p>
                 <p className="text-xs text-christmas-navy/60">
                   Nudge participants with incomplete wishlists 5 days before the draw.
@@ -170,7 +170,7 @@ export function SettingsPage() {
 
             <label className="flex items-center justify-between gap-4 rounded-xl border border-christmas-cream p-3 cursor-pointer">
               <div>
-                <p className="font-semibold text-christmas-navy">Require Cognito Email Verification</p>
+                <p className="font-semibold text-christmas-navy">Require Email Verification</p>
                 <p className="text-xs text-christmas-navy/60">
                   Ensure only verified participants can reveal Secret Santa assignments.
                 </p>
@@ -192,7 +192,7 @@ export function SettingsPage() {
           <div className="flex items-center gap-2">
             <Lock className="h-5 w-5 text-christmas-navy" />
             <h2 className="font-display text-lg font-bold text-christmas-navy">
-              Account & Backend Mode
+              Account &amp; App Mode
             </h2>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-christmas-cream/60 p-4">
@@ -201,7 +201,7 @@ export function SettingsPage() {
               <span>
                 Currently using:{' '}
                 <strong className="text-christmas-navy">
-                  {apiMode === 'mock' ? 'Demo Mock API Store' : 'Live Amazon API Gateway'}
+                  {apiMode === 'mock' ? 'Holiday Demo Mode' : 'Live Server Mode'}
                 </strong>
               </span>
             </div>
@@ -210,7 +210,7 @@ export function SettingsPage() {
               onClick={() => setApiMode(apiMode === 'mock' ? 'aws' : 'mock')}
               className="btn-outline text-xs py-2"
             >
-              Switch to {apiMode === 'mock' ? 'AWS Live Mode' : 'Mock Demo Mode'}
+              Switch to {apiMode === 'mock' ? 'Live Server Mode' : 'Holiday Demo Mode'}
             </button>
           </div>
         </div>

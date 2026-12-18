@@ -98,7 +98,7 @@ export function ParticipantProfilePage() {
         <div className="flex items-center justify-between pt-2">
           <span className="inline-flex items-center gap-1.5 text-xs text-christmas-navy/55">
             <User className="h-3.5 w-3.5" />
-            Cognito Subject: <code className="font-mono">{user?.cognitoSub}</code>
+            Gift-A-Way Member · {user?.email}
           </span>
           <button type="submit" disabled={saving} className="btn-emerald">
             <Save className="h-4 w-4" />

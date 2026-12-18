@@ -78,11 +78,11 @@ export const DEMO_USERS: Record<UserRole, User> = {
   admin: {
     id: 'usr-adm-1',
     name: 'Marcus Sterling',
-    email: 'marcus.admin@santasort.aws',
+    email: 'marcus.admin@giftaway.org',
     role: 'admin',
-    department: 'Cloud Platform SRE',
-    bio: 'System Administrator monitoring API Gateway, Lambda, DynamoDB, and SES.',
-    giftPreferences: 'Cloud architecture books, espresso accessories.',
+    department: 'Platform Operations',
+    bio: 'System Administrator keeping Gift-A-Way exchanges smooth, fast, and reliable.',
+    giftPreferences: 'Holiday coffee blends, puzzle books, desk accessories.',
     avatarInitials: 'MS',
     cognitoSub: 'cognito-sub-adm-001',
   },
@@ -510,8 +510,8 @@ let matchingHistoryStore: MatchingHistoryEntry[] = [
     restrictionCount: 3,
     executionTimeMs: 42,
     triggeredBy: 'Clara Vance',
-    mode: 'AWS Lambda Hopcroft-Karp',
-    notes: 'Initial Secret Santa draw completed. Assignments encrypted in DynamoDB and SES alerts queued.',
+    mode: 'Magic Gift Draw',
+    notes: 'Initial Secret Santa draw completed. All pairings sealed privately and invitations sent.',
   },
   {
     id: 'mh-2',
@@ -522,7 +522,7 @@ let matchingHistoryStore: MatchingHistoryEntry[] = [
     restrictionCount: 0,
     executionTimeMs: 28,
     triggeredBy: 'Clara Vance',
-    mode: 'AWS Lambda Hopcroft-Karp',
+    mode: 'Magic Gift Draw',
     notes: '2025 Cozy Cocoa Exchange completed with 100% delivery.',
   },
 ];
@@ -655,7 +655,7 @@ let notificationsStore: NotificationItem[] = [
     recipientName: 'Liam Chen',
     subject: 'Your Secret Santa Assignment is Ready! 🎁',
     message:
-      'The Secret Santa draw for NorthStar Studio Holiday Exchange 2026 is complete. Sign in to SantaSort to unwrap your recipient privately.',
+      'The Secret Santa draw for NorthStar Studio Holiday Exchange 2026 is complete. Sign in to Gift-A-Way to unwrap your recipient privately.',
     status: 'Delivered',
     sesMessageId: '01000193f4b2a91c-88ab12',
     sentAt: '2026-12-02T15:21:00Z',
@@ -717,22 +717,22 @@ let activityFeedStore: ActivityFeedItem[] = [
   },
   {
     id: 'act-2',
-    title: 'Wishlist Reminders Sent via SES',
-    description: '2 participants in NorthStar Studio received automated Amazon SES wishlist reminders.',
+    title: 'Wishlist Reminders Sent',
+    description: '2 participants in NorthStar Studio received friendly wishlist reminders.',
     timestamp: '2026-12-16T10:15:00Z',
     category: 'wishlist',
   },
   {
     id: 'act-3',
     title: 'Restrictions Verified',
-    description: 'Manager/report bipartite constraints validated for Engineering Winter Wonderland.',
+    description: 'Team pairing rules checked for Engineering Winter Wonderland.',
     timestamp: '2026-12-14T16:30:00Z',
     category: 'matching',
   },
   {
     id: 'act-4',
-    title: 'Smart Matching Completed',
-    description: 'Hopcroft-Karp Lambda matched 8/8 participants in NorthStar Studio Holiday Exchange 2026.',
+    title: 'Magic Gift Draw Completed',
+    description: 'Paired all 8 participants in NorthStar Studio Holiday Exchange 2026.',
     timestamp: '2026-12-02T15:20:00Z',
     category: 'matching',
   },
@@ -833,7 +833,7 @@ export const mockBackendStore = {
       email: normalized,
       role: payload.role,
       department: payload.department?.trim() || 'Holiday Guest',
-      bio: 'Joined SantaSort for the 2026 Holiday Season.',
+      bio: 'Joined Gift-A-Way for the 2026 Holiday Season.',
       giftPreferences: '',
       avatarInitials: initials,
       cognitoSub: `cognito-sub-${Date.now()}`,
@@ -1046,7 +1046,7 @@ export const mockBackendStore = {
   async addRestriction(eventId: string, payload: CreateRestrictionPayload): Promise<Restriction> {
     await delay(180);
     if (payload.giverId === payload.recipientId) {
-      throw new Error('Self-assignment is already blocked automatically by SantaSort.');
+      throw new Error('Self-assignment is already blocked automatically by Gift-A-Way.');
     }
     const duplicate = restrictionsStore.some(
       (r) =>
@@ -1132,9 +1132,9 @@ export const mockBackendStore = {
       restrictionCount: eventRestrictions.length,
       executionTimeMs: elapsed,
       triggeredBy,
-      mode: 'Frontend Demo Simulation',
+      mode: 'Holiday Demo Draw',
       notes: result.assignments
-        ? `Frontend demo bipartite draw matched ${activeParticipants.length} registered participants. Production uses Python Hopcroft-Karp on AWS Lambda.`
+        ? `Magic Gift Draw paired all ${activeParticipants.length} registered participants cleanly.`
         : result.validation.message,
     };
     matchingHistoryStore = [entry, ...matchingHistoryStore];
@@ -1560,7 +1560,7 @@ export const mockBackendStore = {
     const item: NotificationItem = {
       id: `notif-${Date.now()}`,
       eventId: payload.eventId,
-      eventName: evt?.name || 'SantaSort Event',
+      eventName: evt?.name || 'Gift-A-Way Event',
       type: payload.type,
       recipientEmail: payload.recipientEmail,
       recipientName: payload.recipientName,
@@ -1675,7 +1675,7 @@ export const mockBackendStore = {
       lambdaExecutions: [
         {
           id: 'lam-1',
-          functionName: 'santasort-hopcroft-karp-matcher',
+          functionName: 'giftaway-magic-draw',
           status: 'Succeeded',
           durationMs: 42,
           memoryMb: 256,
@@ -1684,7 +1684,7 @@ export const mockBackendStore = {
         },
         {
           id: 'lam-2',
-          functionName: 'santasort-dropout-reconciler',
+          functionName: 'giftaway-dropout-helper',
           status: 'Succeeded',
           durationMs: 31,
           memoryMb: 256,
@@ -1693,7 +1693,7 @@ export const mockBackendStore = {
         },
         {
           id: 'lam-3',
-          functionName: 'santasort-ses-dispatcher',
+          functionName: 'giftaway-holiday-mailer',
           status: 'Succeeded',
           durationMs: 88,
           memoryMb: 128,
@@ -1702,7 +1702,7 @@ export const mockBackendStore = {
         },
         {
           id: 'lam-4',
-          functionName: 'santasort-wishlist-authorizer',
+          functionName: 'giftaway-wishlist-privacy',
           status: 'Succeeded',
           durationMs: 19,
           memoryMb: 128,
@@ -1711,7 +1711,7 @@ export const mockBackendStore = {
         },
         {
           id: 'lam-5',
-          functionName: 'santasort-hopcroft-karp-matcher',
+          functionName: 'giftaway-magic-draw',
           status: 'Failed',
           durationMs: 15,
           memoryMb: 256,
@@ -1729,28 +1729,28 @@ export const mockBackendStore = {
       ],
       databaseOperations: [
         {
-          table: 'SantaSort-Events',
+          table: 'GiftAWay-Events',
           readCapacityUnits: 14,
           writeCapacityUnits: 4,
           avgLatencyMs: 6,
           status: 'Optimal',
         },
         {
-          table: 'SantaSort-Participants',
+          table: 'GiftAWay-Participants',
           readCapacityUnits: 42,
           writeCapacityUnits: 11,
           avgLatencyMs: 8,
           status: 'Optimal',
         },
         {
-          table: 'SantaSort-EncryptedAssignments',
+          table: 'GiftAWay-SealedPairings',
           readCapacityUnits: 19,
           writeCapacityUnits: 2,
           avgLatencyMs: 9,
           status: 'Optimal',
         },
         {
-          table: 'SantaSort-Wishlists',
+          table: 'GiftAWay-Wishlists',
           readCapacityUnits: 31,
           writeCapacityUnits: 9,
           avgLatencyMs: 7,
@@ -1767,36 +1767,36 @@ export const mockBackendStore = {
         {
           id: 'log-1',
           level: 'INFO',
-          service: 'Lambda-Matcher',
-          message: 'Hopcroft-Karp completed in 42ms for event evt-1 (mappings redacted from logs).',
+          service: 'Draw Engine',
+          message: 'Magic Gift Draw completed in 42ms for event evt-1 (pairings kept private).',
           timestamp: '2026-12-17T20:14:00Z',
         },
         {
           id: 'log-2',
           level: 'INFO',
-          service: 'Amazon SES',
-          message: 'Batch notification dispatch succeeded (48/48 accepted by SMTP relay).',
+          service: 'Mailer',
+          message: 'Holiday reminder dispatch succeeded (48/48 delivered).',
           timestamp: '2026-12-17T19:50:00Z',
         },
         {
           id: 'log-3',
           level: 'WARN',
-          service: 'API Gateway',
-          message: 'Rate limit advisory on /events/evt-2/matching/generate (burst threshold 80%).',
+          service: 'Web App',
+          message: 'High traffic burst noticed during evening gift draw window.',
           timestamp: '2026-12-17T18:22:00Z',
         },
         {
           id: 'log-4',
           level: 'ERROR',
-          service: 'Lambda-Matcher',
-          message: 'ValidationException: Infeasible restriction cycle detected on sandbox test event.',
+          service: 'Draw Engine',
+          message: 'Restriction conflict detected on test event — organizer prompted to relax a rule.',
           timestamp: '2026-12-17T15:11:00Z',
         },
         {
           id: 'log-5',
           level: 'INFO',
-          service: 'Cognito',
-          message: 'JWT token verification passed for 128 active holiday sessions.',
+          service: 'Auth Service',
+          message: 'Session verification passed for 128 active holiday guests.',
           timestamp: '2026-12-17T14:05:00Z',
         },
       ],

@@ -33,7 +33,7 @@ function NotFoundPage() {
         Looks like this sleigh took a snowy detour
       </h1>
       <p className="mt-2 max-w-md text-sm text-christmas-navy/70">
-        The SantaSort page you’re looking for doesn’t exist or you don’t have access.
+        The Gift-A-Way page you’re looking for doesn’t exist or you don’t have access.
       </p>
       <Link to="/" className="btn-emerald mt-6">
         Return Home

@@ -27,7 +27,7 @@ export function BipartiteGraph({
   if (active.length === 0) {
     return (
       <div className="flex h-64 items-center justify-center rounded-2xl border border-dashed border-christmas-gold/35 bg-christmas-cream/30 text-sm text-christmas-navy/60">
-        Add participants to visualize the bipartite matching graph.
+        Add participants to see the Secret Santa pairing map.
       </div>
     );
   }
@@ -80,7 +80,7 @@ export function BipartiteGraph({
           viewBox={`0 0 ${svgWidth} ${svgHeight}`}
           className="mx-auto min-w-[560px] w-full max-w-3xl select-none"
           role="img"
-          aria-label="Bipartite Secret Santa feasibility graph"
+          aria-label="Secret Santa pairing map"
         >
           {/* Column headers */}
           <text

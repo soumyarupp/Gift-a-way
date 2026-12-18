@@ -117,7 +117,7 @@ export interface MatchingHistoryEntry {
   restrictionCount: number;
   executionTimeMs: number;
   triggeredBy: string;
-  mode: 'Frontend Demo Simulation' | 'AWS Lambda Hopcroft-Karp';
+  mode: 'Holiday Demo Draw' | 'Magic Gift Draw' | string;
   notes: string;
 }
 
@@ -283,7 +283,7 @@ export interface SystemMonitoringData {
   recentLogs: Array<{
     id: string;
     level: 'INFO' | 'WARN' | 'ERROR';
-    service: 'API Gateway' | 'Lambda-Matcher' | 'DynamoDB' | 'Amazon SES' | 'Cognito';
+    service: 'API Gateway' | 'Lambda-Matcher' | 'DynamoDB' | 'Amazon SES' | 'Cognito' | 'Web App' | 'Draw Engine' | 'Mailer' | 'Auth Service' | 'Data Store';
     message: string;
     timestamp: string;
   }>;

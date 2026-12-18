@@ -165,7 +165,7 @@ export function computeDemoPerfectMatching(
         isolatedGivers: [],
         isolatedReceivers: [],
         message:
-          'Restrictions create a bipartite bottleneck (Hall’s Marriage Condition failed). Relax at least one restriction pair to allow a complete perfect matching.',
+          'Current restrictions leave no valid gift-giving circle. Relax at least one restriction pair so everyone can draw a match.',
       },
     };
   }

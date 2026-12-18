@@ -37,7 +37,7 @@ export function exportParticipantsToCsv(participants: Participant[], eventName: 
   const link = document.createElement('a');
   const slug = eventName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   link.href = url;
-  link.setAttribute('download', `${slug || 'santasort'}-participants.csv`);
+  link.setAttribute('download', `${slug || 'gift-a-way'}-participants.csv`);
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

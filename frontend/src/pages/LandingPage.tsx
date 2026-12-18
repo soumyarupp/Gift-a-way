@@ -26,7 +26,7 @@ const STEPS = [
   {
     step: '02',
     title: 'Set Pairing Restrictions',
-    description: 'Block spouses, roommates, or direct managers and verify bipartite feasibility in real time.',
+    description: 'Block spouses, roommates, or direct managers so everyone gets a fun, fair match.',
   },
   {
     step: '03',

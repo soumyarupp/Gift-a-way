@@ -5,7 +5,7 @@
 export type ApiMode = 'mock' | 'aws';
 
 export const ENV = {
-  APP_NAME: import.meta.env.VITE_APP_NAME || 'SantaSort',
+  APP_NAME: import.meta.env.VITE_APP_NAME || 'Gift-A-Way',
   APP_ENV: import.meta.env.VITE_APP_ENV || 'development',
   INITIAL_API_MODE: ((import.meta.env.VITE_API_MODE as ApiMode) || 'mock') as ApiMode,
   API_BASE_URL: import.meta.env.VITE_API_BASE_URL || 'https://api.santasort.example.com/v1',

@@ -61,7 +61,7 @@ export function OrganizerWishlistsPage() {
       message: 'Please add at least 2 gift ideas so your Secret Santa can pick something thoughtful!',
     });
     showToast({
-      title: 'Wishlist reminder sent via Amazon SES',
+      title: 'Wishlist reminder sent',
       description: `Notified ${w.participantName}`,
       variant: 'success',
     });

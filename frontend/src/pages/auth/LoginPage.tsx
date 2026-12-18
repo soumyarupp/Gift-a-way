@@ -10,7 +10,6 @@ import {
   SnowfallOverlay,
   WrappedGiftIllustration,
 } from '@/components/christmas/ChristmasIllustrations';
-import { ENV } from '@/config/env';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import type { UserRole } from '@/types';
@@ -93,13 +92,13 @@ export function LoginPage() {
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-christmas-gold/40 bg-white/10 px-3 py-1 text-xs font-semibold text-christmas-gold">
               <Sparkles className="h-3.5 w-3.5" />
-              Amazon Cognito Ready
+              Season&apos;s Greetings · Gift-A-Way
             </span>
             <h1 className="mt-4 font-display text-3xl sm:text-4xl font-bold leading-tight">
               Step Inside Your Holiday Gift Exchange
             </h1>
             <p className="mt-3 text-sm leading-relaxed text-christmas-snow/80">
-              Sign in to manage events, configure bipartite restrictions, reveal your private Secret Santa recipient, or monitor AWS infrastructure.
+              Sign in to host holiday gift exchanges, set pairing rules, or unwrap your secret recipient.
             </p>
           </div>
 
@@ -111,12 +110,11 @@ export function LoginPage() {
           <div className="rounded-2xl border border-christmas-gold/25 bg-black/20 p-4 text-xs text-christmas-snow/75 space-y-1">
             <p className="font-semibold text-christmas-gold flex items-center gap-1.5">
               <ShieldCheck className="h-4 w-4" />
-              Zero-Leak Assignment Architecture
+              Secret Santa Privacy Promise
             </p>
             <p>
-              User Pool: <code className="font-mono text-white">{ENV.AWS.COGNITO_USER_POOL_ID}</code>
+              Only you can see who you are gifting to—keeping every Secret Santa surprise merry and confidential.
             </p>
-            <p>Assignments are authorized per authenticated Cognito subject (`sub`).</p>
           </div>
         </div>
 
@@ -180,7 +178,7 @@ export function LoginPage() {
                     System Admin
                   </span>
                   <span className="mt-1 text-[11px] font-medium text-christmas-navy">Marcus Sterling</span>
-                  <span className="text-[10px] text-christmas-navy/55">marcus.admin@santasort.aws</span>
+                  <span className="text-[10px] text-christmas-navy/55">marcus.admin@giftaway.org</span>
                 </button>
               </div>
             </div>
@@ -221,7 +219,7 @@ export function LoginPage() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => setValue('email', 'marcus.admin@santasort.aws')}
+                    onClick={() => setValue('email', 'marcus.admin@giftaway.org')}
                     className="underline hover:text-christmas-navy"
                   >
                     Admin
@@ -249,7 +247,7 @@ export function LoginPage() {
               </div>
 
               <button type="submit" disabled={submitting} className="btn-emerald w-full py-3">
-                {submitting ? 'Signing in...' : 'Sign In to SantaSort'}
+                {submitting ? 'Signing in...' : 'Sign In to Gift-A-Way'}
                 <ArrowRight className="h-4 w-4" />
               </button>
             </form>

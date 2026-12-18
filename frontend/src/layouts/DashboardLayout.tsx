@@ -57,7 +57,7 @@ const ROLE_NAV_ITEMS: Record<UserRole, NavItem[]> = {
   ],
   admin: [
     { to: '/admin', label: 'System Monitoring', icon: Activity, end: true },
-    { to: '/admin/infrastructure', label: 'AWS Services', icon: Server },
+    { to: '/admin/infrastructure', label: 'System Health', icon: Server },
   ],
 };
 
@@ -79,7 +79,7 @@ export function DashboardLayout() {
 
   const handleLogout = () => {
     logout();
-    showToast({ title: 'Signed out', description: 'Happy holidays from SantaSort!', variant: 'info' });
+    showToast({ title: 'Signed out', description: 'Happy holidays from Gift-A-Way!', variant: 'info' });
     navigate('/login');
   };
 
@@ -140,7 +140,7 @@ export function DashboardLayout() {
           <div className="flex items-center justify-between text-xs">
             <span className="inline-flex items-center gap-1.5 font-semibold text-christmas-gold">
               <Cloud className="h-3.5 w-3.5" />
-              Backend Mode
+              App Mode
             </span>
             <button
               type="button"
@@ -148,17 +148,17 @@ export function DashboardLayout() {
                 const next = apiMode === 'mock' ? 'aws' : 'mock';
                 setApiMode(next);
                 showToast({
-                  title: `API Mode: ${next === 'mock' ? 'Demo Mock Store' : 'Live AWS Gateway'}`,
+                  title: `App Mode: ${next === 'mock' ? 'Holiday Demo' : 'Live Server'}`,
                   description:
                     next === 'mock'
-                      ? 'Using local in-browser simulation.'
-                      : 'Requests will target VITE_API_BASE_URL.',
+                      ? 'Using local in-browser demo data.'
+                      : 'Connecting to live server.',
                   variant: 'info',
                 });
               }}
               className="rounded-lg bg-white/15 px-2 py-0.5 text-[11px] font-semibold text-white hover:bg-white/25"
             >
-              {apiMode === 'mock' ? 'Mock API' : 'AWS Live'}
+              {apiMode === 'mock' ? 'Demo' : 'Live'}
             </button>
           </div>
           <p className="mt-1.5 text-[11px] text-christmas-snow/65">

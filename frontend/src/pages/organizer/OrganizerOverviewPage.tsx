@@ -72,7 +72,7 @@ export function OrganizerOverviewPage() {
               Welcome back, {user?.name}!
             </h1>
             <p className="text-sm text-christmas-snow/80 leading-relaxed">
-              Manage your holiday exchanges, fine-tune pairing restrictions, and launch privacy-preserving Secret Santa draws with AWS Lambda orchestration.
+              Manage your holiday exchanges, set family &amp; team pairing rules, and launch joyful Secret Santa draws in a click.
             </p>
             <div className="flex flex-wrap gap-3 pt-2">
               <Link to="/organizer/events?create=1" className="btn-gold">

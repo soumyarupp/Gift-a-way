@@ -192,7 +192,7 @@ export function DropoutManagerPage() {
               </h2>
             </div>
             <p className="text-xs text-christmas-navy/65">
-              SantaSort splices the matching graph locally around the withdrawn participant, preserving unaffected assignments wherever possible.
+              Gift-A-Way gently updates only the needed pairings around the withdrawn participant, keeping everyone else’s Secret Santa match untouched.
             </p>
 
             <div>

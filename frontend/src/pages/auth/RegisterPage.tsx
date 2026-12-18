@@ -52,7 +52,7 @@ export function RegisterPage() {
     try {
       const created = await registerUser(values);
       showToast({
-        title: `Welcome to SantaSort, ${created.name}!`,
+        title: `Welcome to Gift-A-Way, ${created.name}!`,
         description:
           created.role === 'organizer'
             ? 'Your organizer workspace is ready.'
@@ -219,7 +219,7 @@ export function RegisterPage() {
               </div>
 
               <button type="submit" disabled={submitting} className="btn-gold w-full py-3">
-                {submitting ? 'Creating Account...' : 'Create SantaSort Account'}
+                {submitting ? 'Creating Account...' : 'Create Gift-A-Way Account'}
                 <ArrowRight className="h-4 w-4" />
               </button>
             </form>
