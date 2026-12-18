@@ -4,7 +4,10 @@ import {
   ConfirmSignUpCommand,
   ResendConfirmationCodeCommand,
   InitiateAuthCommand,
-  GlobalSignOutCommand
+  GlobalSignOutCommand,
+  ForgotPasswordCommand,
+  ConfirmForgotPasswordCommand,
+  GetUserCommand
 } from '@aws-sdk/client-cognito-identity-provider';
 import { CognitoJwtVerifier } from 'aws-jwt-verify';
 import env from './env.js';
@@ -13,6 +16,7 @@ import AppError from '../utils/AppError.js';
 
 let cognitoClient = null;
 let jwtVerifier = null;
+let idTokenVerifier = null;
 
 const getCognitoClient = () => {
   if (!cognitoClient) {
@@ -35,6 +39,20 @@ const getJwtVerifier = () => {
   return jwtVerifier;
 };
 
+const getIdTokenVerifier = () => {
+  if (!idTokenVerifier) {
+    if (!env.cognitoUserPoolId || !env.cognitoClientId) {
+      throw new AppError('Cognito User Pool configuration is missing', 500, 'COGNITO_CONFIG_ERROR');
+    }
+    idTokenVerifier = CognitoJwtVerifier.create({
+      userPoolId: env.cognitoUserPoolId,
+      tokenUse: 'id',
+      clientId: env.cognitoClientId
+    });
+  }
+  return idTokenVerifier;
+};
+
 const computeSecretHash = (username) => {
   if (!env.cognitoClientSecret) return undefined;
   return crypto
@@ -52,12 +70,28 @@ class LocalCognitoSimulator {
     this.users = new Map();
     this.refreshTokens = new Map();
     this.revokedTokens = new Set();
+    this.passwordResetCodes = new Map();
   }
 
   reset() {
     this.users.clear();
     this.refreshTokens.clear();
     this.revokedTokens.clear();
+    this.passwordResetCodes.clear();
+  }
+
+  seedVerifiedUser({ userId, email, password, name, city = '', role = 'participant' }) {
+    const normalizedEmail = email.toLowerCase();
+    this.users.set(normalizedEmail, {
+      userId,
+      email: normalizedEmail,
+      name,
+      city,
+      role,
+      passwordHash: this.hashPassword(password),
+      verified: true,
+      verificationCode: null
+    });
   }
 
   hashPassword(password, salt = crypto.randomBytes(16).toString('hex')) {
@@ -119,7 +153,7 @@ class LocalCognitoSimulator {
     return decoded;
   }
 
-  async signUp({ email, password, name, city }) {
+  async signUp({ email, password, name, city, autoConfirmLocal = false, role = 'participant' }) {
     const normalizedEmail = email.toLowerCase();
     if (this.users.has(normalizedEmail)) {
       throw new AppError('An account with this email already exists', 409, 'USER_EXISTS');
@@ -133,19 +167,20 @@ class LocalCognitoSimulator {
       email: normalizedEmail,
       name,
       city: city || '',
+      role,
       passwordHash: this.hashPassword(password),
-      verified: false,
-      verificationCode
+      verified: Boolean(autoConfirmLocal),
+      verificationCode: autoConfirmLocal ? null : verificationCode
     });
 
     return {
       userId,
-      userConfirmed: false,
+      userConfirmed: Boolean(autoConfirmLocal),
       codeDeliveryDetails: {
         Destination: normalizedEmail,
         DeliveryMedium: 'EMAIL'
       },
-      localVerificationCode: verificationCode
+      ...(autoConfirmLocal ? {} : { localVerificationCode: verificationCode })
     };
   }
 
@@ -206,6 +241,9 @@ class LocalCognitoSimulator {
 
     return {
       userId: user.userId,
+      email: user.email,
+      name: user.name,
+      city: user.city || '',
       accessToken,
       idToken,
       refreshToken,
@@ -261,6 +299,46 @@ class LocalCognitoSimulator {
     }
     return { loggedOut: true };
   }
+
+  async forgotPassword({ email }) {
+    const normalizedEmail = email.toLowerCase();
+    const user = this.users.get(normalizedEmail);
+    if (!user) {
+      // Avoid user enumeration while supporting local test inspection only when user exists
+      return {
+        codeDeliveryDetails: { Destination: normalizedEmail, DeliveryMedium: 'EMAIL' }
+      };
+    }
+    const resetCode = String(Math.floor(100000 + Math.random() * 900000));
+    this.passwordResetCodes.set(normalizedEmail, {
+      code: resetCode,
+      expiresAt: Date.now() + 15 * 60 * 1000
+    });
+    return {
+      codeDeliveryDetails: { Destination: normalizedEmail, DeliveryMedium: 'EMAIL' },
+      localResetCode: resetCode
+    };
+  }
+
+  async confirmForgotPassword({ email, code, newPassword }) {
+    const normalizedEmail = email.toLowerCase();
+    const user = this.users.get(normalizedEmail);
+    const entry = this.passwordResetCodes.get(normalizedEmail);
+    if (!user || !entry) {
+      throw new AppError('Invalid or expired reset code', 400, 'INVALID_RESET_CODE');
+    }
+    if (entry.expiresAt <= Date.now()) {
+      this.passwordResetCodes.delete(normalizedEmail);
+      throw new AppError('Password reset code has expired', 400, 'EXPIRED_VERIFICATION_CODE');
+    }
+    if (entry.code !== code) {
+      throw new AppError('Invalid password reset code', 400, 'INVALID_VERIFICATION_CODE');
+    }
+    user.passwordHash = this.hashPassword(newPassword);
+    user.verified = true;
+    this.passwordResetCodes.delete(normalizedEmail);
+    return { reset: true };
+  }
 }
 
 const localSimulator = new LocalCognitoSimulator();
@@ -295,9 +373,9 @@ const mapCognitoError = (error) => {
 const cognitoProvider = {
   localSimulator,
 
-  async signUp({ email, password, name, city }) {
+  async signUp({ email, password, name, city, autoConfirmLocal = false, role = 'participant' }) {
     if (env.authMode === 'local') {
-      return localSimulator.signUp({ email, password, name, city });
+      return localSimulator.signUp({ email, password, name, city, autoConfirmLocal, role });
     }
 
     try {
@@ -386,9 +464,20 @@ const cognitoProvider = {
 
       const authResult = res.AuthenticationResult;
       const verifiedPayload = await this.verifyAccessToken(authResult.AccessToken);
+      let idClaims = {};
+      if (authResult.IdToken) {
+        try {
+          idClaims = await getIdTokenVerifier().verify(authResult.IdToken);
+        } catch {
+          idClaims = {};
+        }
+      }
 
       return {
         userId: verifiedPayload.sub,
+        email: idClaims.email || email.toLowerCase(),
+        name: idClaims.name || '',
+        city: idClaims['custom:city'] || '',
         accessToken: authResult.AccessToken,
         idToken: authResult.IdToken,
         refreshToken: authResult.RefreshToken,
@@ -442,6 +531,74 @@ const cognitoProvider = {
         })
       );
       return { loggedOut: true };
+    } catch (error) {
+      throw mapCognitoError(error);
+    }
+  },
+
+  async forgotPassword({ email }) {
+    if (env.authMode === 'local') {
+      return localSimulator.forgotPassword({ email });
+    }
+
+    try {
+      const normalizedEmail = email.toLowerCase();
+      const secretHash = computeSecretHash(normalizedEmail);
+      const res = await getCognitoClient().send(
+        new ForgotPasswordCommand({
+          ClientId: env.cognitoClientId,
+          Username: normalizedEmail,
+          ...(secretHash ? { SecretHash: secretHash } : {})
+        })
+      );
+      return { codeDeliveryDetails: res.CodeDeliveryDetails };
+    } catch (error) {
+      throw mapCognitoError(error);
+    }
+  },
+
+  async confirmForgotPassword({ email, code, newPassword }) {
+    if (env.authMode === 'local') {
+      return localSimulator.confirmForgotPassword({ email, code, newPassword });
+    }
+
+    try {
+      const normalizedEmail = email.toLowerCase();
+      const secretHash = computeSecretHash(normalizedEmail);
+      await getCognitoClient().send(
+        new ConfirmForgotPasswordCommand({
+          ClientId: env.cognitoClientId,
+          Username: normalizedEmail,
+          ConfirmationCode: code,
+          Password: newPassword,
+          ...(secretHash ? { SecretHash: secretHash } : {})
+        })
+      );
+      return { reset: true };
+    } catch (error) {
+      throw mapCognitoError(error);
+    }
+  },
+
+  async getUserClaims(accessToken) {
+    if (env.authMode === 'local') {
+      return localSimulator.verifyJwt(accessToken);
+    }
+
+    try {
+      const res = await getCognitoClient().send(
+        new GetUserCommand({ AccessToken: accessToken })
+      );
+      const attrs = {};
+      for (const attr of res.UserAttributes || []) {
+        attrs[attr.Name] = attr.Value;
+      }
+      return {
+        sub: attrs.sub,
+        email: attrs.email,
+        name: attrs.name,
+        city: attrs['custom:city'] || ''
+      };
     } catch (error) {
       throw mapCognitoError(error);
     }

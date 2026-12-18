@@ -16,8 +16,20 @@ export interface AuthSession {
   user: User;
   accessToken: string;
   idToken: string;
+  refreshToken?: string;
   expiresAt: number;
   provider: 'demo' | 'cognito';
+}
+
+export interface RegisterResponse {
+  requiresVerification?: boolean;
+  user: User;
+  accessToken?: string;
+  idToken?: string;
+  refreshToken?: string;
+  expiresAt?: number;
+  provider?: 'demo' | 'cognito';
+  localVerificationCode?: string;
 }
 
 export type EventStatus =

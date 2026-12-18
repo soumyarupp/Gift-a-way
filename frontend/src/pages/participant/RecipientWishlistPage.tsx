@@ -20,11 +20,14 @@ export function RecipientWishlistPage() {
 
   useEffect(() => {
     if (!user) return;
-    participantsService.getMyEvents(user.email).then((evts) => {
-      setEvents(evts);
-      if (evts[0]) setSelectedEventId(evts[0].id);
-      else setLoading(false);
-    });
+    participantsService
+      .getMyEvents(user.email)
+      .then((evts) => {
+        setEvents(evts);
+        if (evts[0]) setSelectedEventId(evts[0].id);
+        else setLoading(false);
+      })
+      .catch(() => setLoading(false));
   }, [user]);
 
   useEffect(() => {
@@ -33,6 +36,7 @@ export function RecipientWishlistPage() {
     wishlistsService
       .getRecipientWishlist(user.email, selectedEventId)
       .then(setWishlist)
+      .catch(() => setWishlist(null))
       .finally(() => setLoading(false));
   }, [user, selectedEventId]);
 

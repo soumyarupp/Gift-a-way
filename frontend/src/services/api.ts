@@ -1,6 +1,5 @@
-import { ENV, type ApiMode } from '@/config/env';
+import { ENV } from '@/config/env';
 
-const API_MODE_STORAGE_KEY = 'santasort_api_mode';
 const SESSION_STORAGE_KEY = 'santasort_session';
 
 export class ApiError extends Error {
@@ -15,43 +14,81 @@ export class ApiError extends Error {
   }
 }
 
-export function getApiMode(): ApiMode {
-  try {
-    const saved = localStorage.getItem(API_MODE_STORAGE_KEY);
-    if (saved === 'mock' || saved === 'aws') return saved;
-  } catch {
-    // ignore storage errors
-  }
-  return ENV.INITIAL_API_MODE;
+interface StoredSessionShape {
+  accessToken?: string;
+  idToken?: string;
+  refreshToken?: string;
+  expiresAt?: number;
+  user?: { email?: string };
 }
 
-export function setApiMode(mode: ApiMode): void {
-  try {
-    localStorage.setItem(API_MODE_STORAGE_KEY, mode);
-  } catch {
-    // ignore
-  }
-}
-
-export function getStoredToken(): string | null {
+function readStoredSession(): StoredSessionShape | null {
   try {
     const raw = localStorage.getItem(SESSION_STORAGE_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as { idToken?: string; accessToken?: string };
-    return parsed.idToken || parsed.accessToken || null;
+    return JSON.parse(raw) as StoredSessionShape;
   } catch {
     return null;
   }
 }
 
+export function getStoredToken(): string | null {
+  const parsed = readStoredSession();
+  if (!parsed) return null;
+  // Prefer Cognito accessToken (token_use: 'access') as required by backend JWT verifier
+  return parsed.accessToken || parsed.idToken || null;
+}
+
+let refreshInFlight: Promise<string | null> | null = null;
+
+async function tryRefreshAccessToken(): Promise<string | null> {
+  if (refreshInFlight) return refreshInFlight;
+
+  refreshInFlight = (async () => {
+    const session = readStoredSession();
+    if (!session?.refreshToken) return null;
+
+    try {
+      const res = await fetch(`${ENV.API_BASE_URL}/auth/refresh`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          refreshToken: session.refreshToken,
+          email: session.user?.email
+        })
+      });
+      if (!res.ok) return null;
+      const refreshed = (await res.json()) as {
+        accessToken: string;
+        idToken?: string;
+        expiresAt?: number;
+      };
+      const updated: StoredSessionShape = {
+        ...session,
+        accessToken: refreshed.accessToken,
+        idToken: refreshed.idToken || session.idToken,
+        expiresAt: refreshed.expiresAt || Date.now() + 3600 * 1000
+      };
+      localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(updated));
+      return refreshed.accessToken;
+    } catch {
+      return null;
+    } finally {
+      refreshInFlight = null;
+    }
+  })();
+
+  return refreshInFlight;
+}
+
 /**
- * Centralized API Gateway HTTP client.
- * When `getApiMode() === 'aws'`, dispatches authenticated requests to Amazon API Gateway.
- * If the AWS endpoint is unreachable, callers can surface clean error states or fallback when appropriate.
+ * Centralized backend HTTP client.
+ * Dispatches authenticated JSON requests to the configured API base URL.
  */
 export async function awsRequest<T>(
   path: string,
-  options: RequestInit = {}
+  options: RequestInit = {},
+  allowRefresh = true
 ): Promise<T> {
   const token = getStoredToken();
   const headers = new Headers(options.headers);
@@ -68,15 +105,24 @@ export async function awsRequest<T>(
     headers,
   });
 
+  if (response.status === 401 && allowRefresh && !path.startsWith('/auth/')) {
+    const newToken = await tryRefreshAccessToken();
+    if (newToken) {
+      return awsRequest<T>(path, options, false);
+    }
+  }
+
   if (!response.ok) {
     let errorMessage = `Request failed (${response.status})`;
+    let errorCode: string | undefined;
     try {
-      const errBody = (await response.json()) as { message?: string; error?: string };
+      const errBody = (await response.json()) as { message?: string; error?: string; code?: string };
       errorMessage = errBody.message || errBody.error || errorMessage;
+      errorCode = errBody.code;
     } catch {
       // ignore non-json error body
     }
-    throw new ApiError(errorMessage, response.status);
+    throw new ApiError(errorMessage, response.status, errorCode);
   }
 
   if (response.status === 204) {
@@ -84,8 +130,4 @@ export async function awsRequest<T>(
   }
 
   return (await response.json()) as T;
-}
-
-export function isMockMode(): boolean {
-  return getApiMode() === 'mock';
 }

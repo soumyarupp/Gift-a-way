@@ -39,6 +39,12 @@ export function ParticipantOverviewPage() {
       if (myEvents[0] && !selectedEventId) {
         setSelectedEventId(myEvents[0].id);
       }
+    } catch (err) {
+      showToast({
+        title: 'Failed to load events',
+        description: err instanceof Error ? err.message : 'Unable to fetch your events.',
+        variant: 'error',
+      });
     } finally {
       setLoading(false);
     }
@@ -53,10 +59,18 @@ export function ParticipantOverviewPage() {
     Promise.all([
       matchingService.getMyAssignment(user.email, selectedEventId),
       wishlistsService.getMine(user.email, selectedEventId),
-    ]).then(([assign, wish]) => {
-      setAssignment(assign);
-      setWishlist(wish);
-    });
+    ])
+      .then(([assign, wish]) => {
+        setAssignment(assign);
+        setWishlist(wish);
+      })
+      .catch((err) => {
+        showToast({
+          title: 'Failed to load event details',
+          description: err instanceof Error ? err.message : 'Please refresh the page.',
+          variant: 'error',
+        });
+      });
   }, [user, selectedEventId]);
 
   useEffect(() => {

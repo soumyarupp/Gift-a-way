@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Lock, ShieldCheck } from 'lucide-react';
 import type { Participant, Restriction } from '@/types';
-import { edgeKey } from '@/utils/bipartiteDemo';
 import { cn } from '@/utils/cn';
+
+const edgeKey = (giverId: string, recipientId: string) => `${giverId}=>${recipientId}`;
 
 /**
  * Interactive Bipartite Feasibility Graph.

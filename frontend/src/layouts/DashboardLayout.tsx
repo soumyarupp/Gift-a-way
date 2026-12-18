@@ -21,6 +21,7 @@ import {
   UserX,
   X,
 } from 'lucide-react';
+import { ENV } from '@/config/env';
 import { SantaSortLogo, TwinklingLightsGarland } from '@/components/christmas/ChristmasIllustrations';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
@@ -68,7 +69,7 @@ const ROLE_LABELS: Record<UserRole, string> = {
 };
 
 export function DashboardLayout() {
-  const { user, logout, apiMode, setApiMode, loginDemo } = useAuth();
+  const { user, logout, loginDemo } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -84,16 +85,24 @@ export function DashboardLayout() {
   };
 
   const handleQuickRoleSwitch = async (nextRole: UserRole) => {
-    await loginDemo(nextRole);
-    const targetPath =
-      nextRole === 'organizer' ? '/organizer' : nextRole === 'participant' ? '/participant' : '/admin';
-    showToast({
-      title: `Switched to ${ROLE_LABELS[nextRole]}`,
-      description: 'Demo role active.',
-      variant: 'success',
-    });
-    navigate(targetPath);
-    setMobileOpen(false);
+    try {
+      await loginDemo(nextRole);
+      const targetPath =
+        nextRole === 'organizer' ? '/organizer' : nextRole === 'participant' ? '/participant' : '/admin';
+      showToast({
+        title: `Switched to ${ROLE_LABELS[nextRole]}`,
+        description: 'Connected to live backend session.',
+        variant: 'success',
+      });
+      navigate(targetPath);
+      setMobileOpen(false);
+    } catch (err) {
+      showToast({
+        title: 'Role switch failed',
+        description: err instanceof Error ? err.message : 'Unable to switch role.',
+        variant: 'error',
+      });
+    }
   };
 
   const SidebarContent = () => (
@@ -134,53 +143,42 @@ export function DashboardLayout() {
         })}
       </nav>
 
-      {/* API Mode & Demo Role Switcher */}
+      {/* Backend Status & Quick Role Switcher */}
       <div className="border-t border-christmas-gold/20 p-4 space-y-3 bg-black/15">
         <div className="rounded-xl border border-christmas-gold/25 bg-white/5 p-3">
           <div className="flex items-center justify-between text-xs">
             <span className="inline-flex items-center gap-1.5 font-semibold text-christmas-gold">
               <Cloud className="h-3.5 w-3.5" />
-              App Mode
+              Backend API
             </span>
-            <button
-              type="button"
-              onClick={() => {
-                const next = apiMode === 'mock' ? 'aws' : 'mock';
-                setApiMode(next);
-                showToast({
-                  title: `App Mode: ${next === 'mock' ? 'Holiday Demo' : 'Live Server'}`,
-                  description:
-                    next === 'mock'
-                      ? 'Using local in-browser demo data.'
-                      : 'Connecting to live server.',
-                  variant: 'info',
-                });
-              }}
-              className="rounded-lg bg-white/15 px-2 py-0.5 text-[11px] font-semibold text-white hover:bg-white/25"
-            >
-              {apiMode === 'mock' ? 'Demo' : 'Live'}
-            </button>
+            <span className="rounded-lg bg-christmas-emerald/30 px-2 py-0.5 text-[11px] font-semibold text-christmas-gold">
+              Connected
+            </span>
           </div>
-          <p className="mt-1.5 text-[11px] text-christmas-snow/65">
-            Demo Role Switcher:
-          </p>
-          <div className="mt-1.5 grid grid-cols-3 gap-1">
-            {(['organizer', 'participant', 'admin'] as UserRole[]).map((r) => (
-              <button
-                key={r}
-                type="button"
-                onClick={() => handleQuickRoleSwitch(r)}
-                className={cn(
-                  'rounded-lg px-1.5 py-1 text-[10px] font-semibold capitalize transition-colors',
-                  user.role === r
-                    ? 'bg-christmas-gold text-christmas-navy'
-                    : 'bg-white/10 text-christmas-snow/80 hover:bg-white/20'
-                )}
-              >
-                {r}
-              </button>
-            ))}
-          </div>
+          {ENV.ENABLE_DEMO_MODE && (
+            <>
+              <p className="mt-1.5 text-[11px] text-christmas-snow/65">
+                Quick Role Switcher:
+              </p>
+              <div className="mt-1.5 grid grid-cols-3 gap-1">
+                {(['organizer', 'participant', 'admin'] as UserRole[]).map((r) => (
+                  <button
+                    key={r}
+                    type="button"
+                    onClick={() => handleQuickRoleSwitch(r)}
+                    className={cn(
+                      'rounded-lg px-1.5 py-1 text-[10px] font-semibold capitalize transition-colors',
+                      user.role === r
+                        ? 'bg-christmas-gold text-christmas-navy'
+                        : 'bg-white/10 text-christmas-snow/80 hover:bg-white/20'
+                    )}
+                  >
+                    {r}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
         </div>
 
         <div className="flex items-center justify-between gap-2 px-1">

@@ -31,11 +31,14 @@ export function DropoutManagerPage() {
   const [lastResult, setLastResult] = useState<DropoutReassignmentResult | null>(null);
 
   useEffect(() => {
-    eventsService.list().then((evts) => {
-      setEvents(evts);
-      if (evts[0]) setSelectedEventId(evts[0].id);
-      else setLoading(false);
-    });
+    eventsService
+      .list()
+      .then((evts) => {
+        setEvents(evts);
+        if (evts[0]) setSelectedEventId(evts[0].id);
+        else setLoading(false);
+      })
+      .catch(() => setLoading(false));
   }, []);
 
   const loadData = async (eventId: string) => {
@@ -49,6 +52,12 @@ export function DropoutManagerPage() {
       setHistory(hist);
       const firstActive = parts.find((p) => p.registrationStatus !== 'Withdrawn');
       setSelectedParticipantId(firstActive?.id || '');
+    } catch (err) {
+      showToast({
+        title: 'Failed to load dropout data',
+        description: err instanceof Error ? err.message : 'Unable to load participants or history.',
+        variant: 'error',
+      });
     } finally {
       setLoading(false);
     }

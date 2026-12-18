@@ -44,13 +44,15 @@ export function SmartMatchingPage() {
   const [celebrate, setCelebrate] = useState(false);
 
   useEffect(() => {
-    eventsService.list().then((evts) => {
-      setEvents(evts);
-      // Default to evt-2 (Registration Open) or evt-1 so user can run matching right away
-      const preferred = evts.find((e) => !e.matchingCompleted) || evts[0];
-      if (preferred) setSelectedEventId(preferred.id);
-      else setLoading(false);
-    });
+    eventsService
+      .list()
+      .then((evts) => {
+        setEvents(evts);
+        const preferred = evts.find((e) => !e.matchingCompleted) || evts[0];
+        if (preferred) setSelectedEventId(preferred.id);
+        else setLoading(false);
+      })
+      .catch(() => setLoading(false));
   }, []);
 
   const loadMatchingContext = async (eventId: string) => {
@@ -64,6 +66,12 @@ export function SmartMatchingPage() {
       setParticipants(parts);
       setRestrictions(rests);
       setStatusData(matchStat);
+    } catch (err) {
+      showToast({
+        title: 'Failed to load matching status',
+        description: err instanceof Error ? err.message : 'Unable to fetch event matching context.',
+        variant: 'error',
+      });
     } finally {
       setLoading(false);
     }

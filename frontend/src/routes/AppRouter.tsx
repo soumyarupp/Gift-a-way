@@ -1,6 +1,7 @@
 import { Link, Navigate, Route, Routes } from 'react-router-dom';
 import { DashboardLayout } from '@/layouts/DashboardLayout';
 import { LandingPage } from '@/pages/LandingPage';
+import { JoinPage } from '@/pages/JoinPage';
 import { LoginPage } from '@/pages/auth/LoginPage';
 import { RegisterPage } from '@/pages/auth/RegisterPage';
 import { AdminInfrastructurePage } from '@/pages/admin/AdminInfrastructurePage';
@@ -48,6 +49,8 @@ export function AppRouter() {
       <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
+      <Route path="/join" element={<JoinPage />} />
+      <Route path="/join/:code" element={<JoinPage />} />
 
       {/* Organizer Routes */}
       <Route

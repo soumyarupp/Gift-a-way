@@ -9,6 +9,9 @@ import {
   SnowfallOverlay,
   WrappedGiftIllustration,
 } from '@/components/christmas/ChristmasIllustrations';
+import { ENV } from '@/config/env';
+import { Modal } from '@/components/ui/Modal';
+import { authService } from '@/services/auth';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { cn } from '@/utils/cn';
@@ -16,7 +19,12 @@ import { cn } from '@/utils/cn';
 const registerSchema = z.object({
   name: z.string().min(2, 'Full name is required'),
   email: z.string().email('Enter a valid email address'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
+  password: z
+    .string()
+    .min(8, 'Password must be at least 8 characters')
+    .regex(/[A-Z]/, 'Include at least one uppercase letter')
+    .regex(/[a-z]/, 'Include at least one lowercase letter')
+    .regex(/[0-9]/, 'Include at least one number'),
   role: z.enum(['organizer', 'participant']),
   department: z.string().optional(),
   inviteCode: z.string().optional(),
@@ -25,11 +33,20 @@ const registerSchema = z.object({
 type RegisterFormValues = z.infer<typeof registerSchema>;
 
 export function RegisterPage() {
-  const { register: registerUser } = useAuth();
+  const { register: registerUser, loginWithEmail } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [submitting, setSubmitting] = useState(false);
+
+  const [verifyOpen, setVerifyOpen] = useState(false);
+  const [pendingCreds, setPendingCreds] = useState<{
+    email: string;
+    password: string;
+    role: 'organizer' | 'participant';
+  } | null>(null);
+  const [verifyCode, setVerifyCode] = useState('');
+  const [verifying, setVerifying] = useState(false);
 
   const {
     register,
@@ -41,7 +58,7 @@ export function RegisterPage() {
     resolver: zodResolver(registerSchema),
     defaultValues: {
       role: 'participant',
-      inviteCode: searchParams.get('code') || 'SNOW-ENG-2026',
+      inviteCode: searchParams.get('code') || (ENV.ENABLE_DEMO_MODE ? 'SNOW-ENG-2026' : ''),
     },
   });
 
@@ -50,16 +67,32 @@ export function RegisterPage() {
   const onSubmit = async (values: RegisterFormValues) => {
     setSubmitting(true);
     try {
-      const created = await registerUser(values);
+      const res = await registerUser(values);
+      if (res.requiresVerification) {
+        setPendingCreds({
+          email: values.email,
+          password: values.password,
+          role: values.role,
+        });
+        setVerifyCode('');
+        setVerifyOpen(true);
+        showToast({
+          title: 'Verification code sent!',
+          description: `Check ${values.email} for your 6-digit confirmation code.`,
+          variant: 'info',
+        });
+        return;
+      }
+
       showToast({
-        title: `Welcome to Gift-A-Way, ${created.name}!`,
+        title: `Welcome to Gift-A-Way, ${res.user.name}!`,
         description:
-          created.role === 'organizer'
+          res.user.role === 'organizer'
             ? 'Your organizer workspace is ready.'
             : 'Your participant portal is ready.',
         variant: 'success',
       });
-      navigate(created.role === 'organizer' ? '/organizer' : '/participant');
+      navigate(res.user.role === 'organizer' ? '/organizer' : '/participant');
     } catch (err) {
       showToast({
         title: 'Registration failed',
@@ -68,6 +101,52 @@ export function RegisterPage() {
       });
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleConfirmCode = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!pendingCreds || !verifyCode.trim()) return;
+    setVerifying(true);
+    try {
+      await authService.verifyEmail(pendingCreds.email, verifyCode.trim());
+      const user = await loginWithEmail(pendingCreds.email, pendingCreds.password);
+      setVerifyOpen(false);
+      showToast({
+        title: `Welcome to Gift-A-Way, ${user.name}!`,
+        description: 'Your email is verified and your account is ready.',
+        variant: 'success',
+      });
+      navigate(user.role === 'organizer' ? '/organizer' : '/participant');
+    } catch (err) {
+      showToast({
+        title: 'Verification failed',
+        description: err instanceof Error ? err.message : 'Invalid verification code.',
+        variant: 'error',
+      });
+    } finally {
+      setVerifying(false);
+    }
+  };
+
+  const handleResendCode = async () => {
+    if (!pendingCreds) return;
+    setVerifying(true);
+    try {
+      await authService.resendVerification(pendingCreds.email);
+      showToast({
+        title: 'Code resent',
+        description: `A new verification code was sent to ${pendingCreds.email}.`,
+        variant: 'info',
+      });
+    } catch (err) {
+      showToast({
+        title: 'Could not resend code',
+        description: err instanceof Error ? err.message : 'Please try again.',
+        variant: 'error',
+      });
+    } finally {
+      setVerifying(false);
     }
   };
 
@@ -192,7 +271,7 @@ export function RegisterPage() {
                       type="password"
                       {...register('password')}
                       className="input-festive pl-10"
-                      placeholder="Min. 6 characters"
+                      placeholder="Min. 8 chars (A-Z, a-z, 0-9)"
                     />
                   </div>
                   {errors.password && (
@@ -226,6 +305,42 @@ export function RegisterPage() {
           </div>
         </div>
       </div>
+
+      <Modal
+        open={verifyOpen}
+        onClose={() => setVerifyOpen(false)}
+        title="Verify Your Email Address"
+        subtitle={`Enter the 6-digit verification code sent to ${pendingCreds?.email || 'your email'}.`}
+        maxWidth="max-w-md"
+      >
+        <form onSubmit={handleConfirmCode} className="space-y-4">
+          <input
+            value={verifyCode}
+            onChange={(e) => setVerifyCode(e.target.value)}
+            placeholder="6-digit verification code"
+            className="input-festive font-mono"
+            required
+          />
+          <div className="flex items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={handleResendCode}
+              disabled={verifying}
+              className="text-xs font-semibold text-christmas-emerald hover:underline"
+            >
+              Resend code
+            </button>
+            <div className="flex gap-2">
+              <button type="button" onClick={() => setVerifyOpen(false)} className="btn-outline">
+                Close
+              </button>
+              <button type="submit" disabled={verifying} className="btn-gold">
+                {verifying ? 'Verifying...' : 'Verify & Continue'}
+              </button>
+            </div>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }

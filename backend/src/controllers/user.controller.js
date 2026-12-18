@@ -76,3 +76,21 @@ export const updateMyProfile = asyncHandler(async (req, res) => {
     data: updated
   });
 });
+
+export const forgotPassword = asyncHandler(async (req, res) => {
+  const result = await userService.forgotPassword(req.body);
+  return sendSuccess(res, {
+    statusCode: 200,
+    message: 'If an account exists for that email, a password reset code has been sent.',
+    data: result
+  });
+});
+
+export const resetPassword = asyncHandler(async (req, res) => {
+  const result = await userService.resetPassword(req.body);
+  return sendSuccess(res, {
+    statusCode: 200,
+    message: 'Password has been reset successfully. You may now sign in.',
+    data: result
+  });
+});

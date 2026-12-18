@@ -88,13 +88,14 @@ const sendTrackedNotification = async ({
   while (attempts < maxAttempts) {
     attempts += 1;
     try {
-      await dispatchEmail({ to: recipientEmail, subject, textBody, htmlBody });
+      const sendResult = await dispatchEmail({ to: recipientEmail, subject, textBody, htmlBody });
+      const messageId = sendResult?.MessageId || record.notificationId;
       await auditRepository.updateNotificationStatus(record, {
         status: 'SENT',
         attempts,
         lastError: null
       });
-      return { notificationId: record.notificationId, status: 'SENT', attempts };
+      return { notificationId: record.notificationId, messageId, status: 'SENT', attempts };
     } catch (error) {
       lastError = error.message || 'SES delivery failure';
       logger.warn('Email notification delivery attempt failed', {
@@ -113,7 +114,7 @@ const sendTrackedNotification = async ({
     lastError
   });
 
-  return { notificationId: record.notificationId, status: 'FAILED', attempts, lastError };
+  return { notificationId: record.notificationId, messageId: null, status: 'FAILED', attempts, lastError };
 };
 
 const notificationService = {
@@ -121,6 +122,31 @@ const notificationService = {
 
   clearLocalOutbox() {
     localOutbox.length = 0;
+  },
+
+  async sendCustomNotification({
+    eventId,
+    recipientUserId = 'RECIPIENT',
+    recipientEmail,
+    type,
+    subject,
+    message
+  }) {
+    const safeHtml = String(message)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/\n/g, '<br/>');
+
+    return sendTrackedNotification({
+      eventId,
+      recipientUserId,
+      recipientEmail,
+      type,
+      subject,
+      textBody: String(message),
+      htmlBody: `<p>${safeHtml}</p>`
+    });
   },
 
   async sendEventInvitation({ event, recipientEmail, inviteeUserId = 'INVITEE' }) {

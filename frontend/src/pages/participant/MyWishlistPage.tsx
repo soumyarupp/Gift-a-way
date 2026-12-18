@@ -58,11 +58,14 @@ export function MyWishlistPage() {
 
   useEffect(() => {
     if (!user) return;
-    participantsService.getMyEvents(user.email).then((evts) => {
-      setEvents(evts);
-      if (evts[0]) setSelectedEventId(evts[0].id);
-      else setLoading(false);
-    });
+    participantsService
+      .getMyEvents(user.email)
+      .then((evts) => {
+        setEvents(evts);
+        if (evts[0]) setSelectedEventId(evts[0].id);
+        else setLoading(false);
+      })
+      .catch(() => setLoading(false));
   }, [user]);
 
   const loadWishlist = async (eventId: string) => {
@@ -73,6 +76,12 @@ export function MyWishlistPage() {
       setItems(summary.items);
       setPreferencesNote(summary.preferencesNote);
       setWishlistStatus(summary.status);
+    } catch (err) {
+      showToast({
+        title: 'Could not load wishlist',
+        description: err instanceof Error ? err.message : 'Please try again.',
+        variant: 'error',
+      });
     } finally {
       setLoading(false);
     }

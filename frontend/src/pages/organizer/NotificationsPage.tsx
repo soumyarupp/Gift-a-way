@@ -48,6 +48,12 @@ export function NotificationsPage() {
       setNotifications(notifs);
       setEvents(evts);
       if (evts[0] && !eventId) setEventId(evts[0].id);
+    } catch (err) {
+      showToast({
+        title: 'Failed to load notifications',
+        description: err instanceof Error ? err.message : 'Unable to fetch notification history.',
+        variant: 'error',
+      });
     } finally {
       setLoading(false);
     }
@@ -62,7 +68,7 @@ export function NotificationsPage() {
     setSending(true);
     try {
       await notificationsService.send({
-        eventId: eventId || events[0]?.id || 'evt-1',
+        eventId: eventId || events[0]?.id || '',
         type,
         recipientEmail,
         recipientName,
@@ -76,6 +82,12 @@ export function NotificationsPage() {
       });
       setComposeOpen(false);
       await loadAll();
+    } catch (err) {
+      showToast({
+        title: 'Failed to send notification',
+        description: err instanceof Error ? err.message : 'Unable to send notification.',
+        variant: 'error',
+      });
     } finally {
       setSending(false);
     }

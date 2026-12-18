@@ -101,6 +101,16 @@ export class LocalDynamoStore {
       const [lhsRaw, rhsRaw] = assignment.split('=').map((s) => s.trim());
       const attr = names[lhsRaw] || lhsRaw;
 
+      const ifNotExistsAddMatch = rhsRaw.match(/^if_not_exists\(([^,]+),\s*([^)]+)\)\s*\+\s*([^\s+]+)$/);
+      if (ifNotExistsAddMatch) {
+        const baseAttr = names[ifNotExistsAddMatch[1].trim()] || ifNotExistsAddMatch[1].trim();
+        const fallbackVal = values[ifNotExistsAddMatch[2].trim()];
+        const incVal = values[ifNotExistsAddMatch[3].trim()];
+        const currentVal = updated[baseAttr] !== undefined ? updated[baseAttr] : fallbackVal;
+        updated[attr] = currentVal + incVal;
+        continue;
+      }
+
       const addMatch = rhsRaw.match(/^([^\s+]+)\s*\+\s*([^\s+]+)$/);
       if (addMatch) {
         const baseAttr = names[addMatch[1]] || addMatch[1];

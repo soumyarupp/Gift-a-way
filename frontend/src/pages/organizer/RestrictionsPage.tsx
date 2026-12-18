@@ -5,10 +5,10 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
 import { useToast } from '@/context/ToastContext';
 import { eventsService } from '@/services/events';
+import { matchingService } from '@/services/matching';
 import { participantsService } from '@/services/participants';
 import { restrictionsService } from '@/services/restrictions';
-import type { Participant, Restriction, SecretSantaEvent } from '@/types';
-import { computeDemoPerfectMatching } from '@/utils/bipartiteDemo';
+import type { MatchingValidationResult, Participant, Restriction, SecretSantaEvent } from '@/types';
 
 export function RestrictionsPage() {
   const { showToast } = useToast();
@@ -23,24 +23,30 @@ export function RestrictionsPage() {
   const [reason, setReason] = useState('Spouse / Household');
   const [bidirectional, setBidirectional] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [backendValidation, setBackendValidation] = useState<MatchingValidationResult | null>(null);
 
   useEffect(() => {
-    eventsService.list().then((evts) => {
-      setEvents(evts);
-      if (evts[0]) setSelectedEventId(evts[0].id);
-      else setLoading(false);
-    });
+    eventsService
+      .list()
+      .then((evts) => {
+        setEvents(evts);
+        if (evts[0]) setSelectedEventId(evts[0].id);
+        else setLoading(false);
+      })
+      .catch(() => setLoading(false));
   }, []);
 
   const loadData = async (eventId: string) => {
     setLoading(true);
     try {
-      const [parts, rests] = await Promise.all([
+      const [parts, rests, matchStatus] = await Promise.all([
         participantsService.list(eventId),
         restrictionsService.list(eventId),
+        matchingService.getStatus(eventId),
       ]);
       setParticipants(parts);
       setRestrictions(rests);
+      setBackendValidation(matchStatus.validation);
       const active = parts.filter((p) => p.registrationStatus !== 'Withdrawn');
       if (active.length >= 2) {
         setGiverId(active[0].id);
@@ -49,6 +55,12 @@ export function RestrictionsPage() {
         setGiverId('');
         setRecipientId('');
       }
+    } catch (err) {
+      showToast({
+        title: 'Failed to load restrictions',
+        description: err instanceof Error ? err.message : 'Unable to fetch restrictions.',
+        variant: 'error',
+      });
     } finally {
       setLoading(false);
     }
@@ -60,7 +72,17 @@ export function RestrictionsPage() {
 
   const activeParticipants = participants.filter((p) => p.registrationStatus !== 'Withdrawn');
   const participantMap = new Map(participants.map((p) => [p.id, p]));
-  const feasibility = computeDemoPerfectMatching(activeParticipants, restrictions);
+  const feasibility = {
+    validation: backendValidation ?? {
+      hasPerfectMatching: activeParticipants.length >= 2,
+      isolatedGivers: [],
+      isolatedReceivers: [],
+      message:
+        activeParticipants.length >= 2
+          ? 'Checking matching feasibility...'
+          : 'At least 2 active participants are required.',
+    },
+  };
 
   const handleAddRestriction = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -106,9 +128,17 @@ export function RestrictionsPage() {
   };
 
   const handleRemove = async (id: string) => {
-    await restrictionsService.remove(selectedEventId, id);
-    showToast({ title: 'Restriction removed', variant: 'info' });
-    await loadData(selectedEventId);
+    try {
+      await restrictionsService.remove(selectedEventId, id);
+      showToast({ title: 'Restriction removed', variant: 'info' });
+      await loadData(selectedEventId);
+    } catch (err) {
+      showToast({
+        title: 'Cannot remove restriction',
+        description: err instanceof Error ? err.message : 'Unable to remove restriction.',
+        variant: 'error',
+      });
+    }
   };
 
   return (

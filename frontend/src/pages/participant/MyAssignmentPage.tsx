@@ -48,11 +48,21 @@ export function MyAssignmentPage() {
 
   useEffect(() => {
     if (!user) return;
-    participantsService.getMyEvents(user.email).then((myEvts) => {
-      setEvents(myEvts);
-      if (myEvts[0]) setSelectedEventId(myEvts[0].id);
-      else setLoading(false);
-    });
+    participantsService
+      .getMyEvents(user.email)
+      .then((myEvts) => {
+        setEvents(myEvts);
+        if (myEvts[0]) setSelectedEventId(myEvts[0].id);
+        else setLoading(false);
+      })
+      .catch((err) => {
+        showToast({
+          title: 'Failed to load events',
+          description: err instanceof Error ? err.message : 'Unable to load events.',
+          variant: 'error',
+        });
+        setLoading(false);
+      });
   }, [user]);
 
   useEffect(() => {
@@ -64,6 +74,13 @@ export function MyAssignmentPage() {
         setAssignment(res);
         setIsOpened(res.isRevealed);
       })
+      .catch((err) => {
+        showToast({
+          title: 'Failed to load assignment',
+          description: err instanceof Error ? err.message : 'Unable to load assignment.',
+          variant: 'error',
+        });
+      })
       .finally(() => setLoading(false));
   }, [user, selectedEventId]);
 
@@ -71,7 +88,15 @@ export function MyAssignmentPage() {
     if (!user || !selectedEventId) return;
     setIsOpened(true);
     setShowConfetti(true);
-    await matchingService.markRevealed(user.email, selectedEventId);
+    try {
+      await matchingService.markRevealed(user.email, selectedEventId);
+    } catch (err) {
+      showToast({
+        title: 'Could not save reveal state',
+        description: err instanceof Error ? err.message : 'Please try again.',
+        variant: 'error',
+      });
+    }
     window.setTimeout(() => setShowConfetti(false), 3000);
   };
 
@@ -85,6 +110,12 @@ export function MyAssignmentPage() {
         title: `Gift status updated to "${next}"`,
         description: 'Only you see your shopping progress.',
         variant: 'success',
+      });
+    } catch (err) {
+      showToast({
+        title: 'Failed to update gift status',
+        description: err instanceof Error ? err.message : 'Please try again.',
+        variant: 'error',
       });
     } finally {
       setUpdatingStatus(false);

@@ -8,7 +8,9 @@ import {
   resendVerificationSchema,
   loginSchema,
   refreshTokenSchema,
-  updateUserSchema
+  updateUserSchema,
+  forgotPasswordSchema,
+  resetPasswordSchema
 } from '../validators/auth.validator.js';
 
 export const authRouter = express.Router();
@@ -18,6 +20,8 @@ authRouter.post('/resend-verification', validate(resendVerificationSchema), user
 authRouter.post('/login', validate(loginSchema), userController.login);
 authRouter.post('/refresh', validate(refreshTokenSchema), userController.refreshToken);
 authRouter.post('/logout', authenticate, userController.logout);
+authRouter.post('/forgot-password', validate(forgotPasswordSchema), userController.forgotPassword);
+authRouter.post('/reset-password', validate(resetPasswordSchema), userController.resetPassword);
 
 export const userRouter = express.Router();
 userRouter.use(authenticate);

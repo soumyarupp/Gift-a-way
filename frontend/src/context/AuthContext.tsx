@@ -1,8 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import type { ApiMode } from '@/config/env';
-import { getApiMode, setApiMode as persistApiMode } from '@/services/api';
 import { authService } from '@/services/auth';
-import type { AuthSession, User, UserRole } from '@/types';
+import type { AuthSession, RegisterResponse, User, UserRole } from '@/types';
 
 const SESSION_STORAGE_KEY = 'santasort_session';
 
@@ -11,8 +9,6 @@ interface AuthContextValue {
   user: User | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  apiMode: ApiMode;
-  setApiMode: (mode: ApiMode) => void;
   loginDemo: (role: UserRole) => Promise<User>;
   loginWithEmail: (email: string, password: string) => Promise<User>;
   register: (payload: {
@@ -22,7 +18,7 @@ interface AuthContextValue {
     role: 'organizer' | 'participant';
     department?: string;
     inviteCode?: string;
-  }) => Promise<User>;
+  }) => Promise<RegisterResponse>;
   updateCurrentUser: (updates: Partial<User>) => Promise<void>;
   logout: () => void;
 }
@@ -32,14 +28,13 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<AuthSession | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [apiMode, setApiModeState] = useState<ApiMode>(() => getApiMode());
 
   useEffect(() => {
     try {
       const raw = localStorage.getItem(SESSION_STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as AuthSession;
-        if (parsed?.user && parsed.expiresAt > Date.now()) {
+        if (parsed?.user && (parsed.expiresAt > Date.now() || parsed.refreshToken)) {
           setSession(parsed);
         } else {
           localStorage.removeItem(SESSION_STORAGE_KEY);
@@ -92,9 +87,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       department?: string;
       inviteCode?: string;
     }) => {
-      const next = await authService.register(payload);
-      persistSession(next);
-      return next.user;
+      const res = await authService.register(payload);
+      if (!res.requiresVerification && res.accessToken && res.idToken && res.expiresAt) {
+        persistSession({
+          user: res.user,
+          accessToken: res.accessToken,
+          idToken: res.idToken,
+          refreshToken: res.refreshToken,
+          expiresAt: res.expiresAt,
+          provider: res.provider || 'cognito',
+        });
+      }
+      return res;
     },
     [persistSession]
   );
@@ -109,13 +113,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 
   const logout = useCallback(() => {
+    const rt = session?.refreshToken;
+    if (session?.accessToken) {
+      void authService.logout(rt).catch(() => {
+        // Ignore network errors on logout; clear local session regardless
+      });
+    }
     persistSession(null);
-  }, [persistSession]);
-
-  const setApiMode = useCallback((mode: ApiMode) => {
-    persistApiMode(mode);
-    setApiModeState(mode);
-  }, []);
+  }, [persistSession, session]);
 
   return (
     <AuthContext.Provider
@@ -124,8 +129,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         user: session?.user ?? null,
         isAuthenticated: Boolean(session?.user),
         isLoading,
-        apiMode,
-        setApiMode,
         loginDemo,
         loginWithEmail,
         register,

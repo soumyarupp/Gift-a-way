@@ -28,6 +28,7 @@ export function AnalyticsPage() {
     analyticsService
       .getOverview()
       .then(setData)
+      .catch(() => setData(null))
       .finally(() => setLoading(false));
   }, []);
 

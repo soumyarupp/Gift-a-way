@@ -22,11 +22,14 @@ export function OrganizerWishlistsPage() {
   const [inspectTarget, setInspectTarget] = useState<ParticipantWishlistSummary | null>(null);
 
   useEffect(() => {
-    eventsService.list().then((evts) => {
-      setEvents(evts);
-      if (evts[0]) setSelectedEventId(evts[0].id);
-      else setLoading(false);
-    });
+    eventsService
+      .list()
+      .then((evts) => {
+        setEvents(evts);
+        if (evts[0]) setSelectedEventId(evts[0].id);
+        else setLoading(false);
+      })
+      .catch(() => setLoading(false));
   }, []);
 
   useEffect(() => {
@@ -35,6 +38,7 @@ export function OrganizerWishlistsPage() {
     wishlistsService
       .listForOrganizer(selectedEventId)
       .then(setWishlists)
+      .catch(() => setWishlists([]))
       .finally(() => setLoading(false));
   }, [selectedEventId]);
 

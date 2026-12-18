@@ -1,15 +1,15 @@
 /**
- * Centralized environment & AWS configuration.
+ * Centralized environment & backend API configuration.
  * All values come from Vite public env vars (VITE_*). No secrets are stored here.
  */
-export type ApiMode = 'mock' | 'aws';
-
 export const ENV = {
   APP_NAME: import.meta.env.VITE_APP_NAME || 'Gift-A-Way',
   APP_ENV: import.meta.env.VITE_APP_ENV || 'development',
-  INITIAL_API_MODE: ((import.meta.env.VITE_API_MODE as ApiMode) || 'mock') as ApiMode,
-  API_BASE_URL: import.meta.env.VITE_API_BASE_URL || 'https://api.santasort.example.com/v1',
+  API_BASE_URL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/v1',
   ENABLE_SNOW_EFFECTS: (import.meta.env.VITE_ENABLE_SNOW_EFFECTS ?? 'true') !== 'false',
+  ENABLE_DEMO_MODE:
+    import.meta.env.VITE_ENABLE_DEMO_MODE === 'true' ||
+    (import.meta.env.DEV && import.meta.env.VITE_ENABLE_DEMO_MODE !== 'false'),
   AWS: {
     REGION: import.meta.env.VITE_AWS_REGION || 'us-east-1',
     COGNITO_USER_POOL_ID: import.meta.env.VITE_COGNITO_USER_POOL_ID || 'us-east-1_DEMOPOOL',

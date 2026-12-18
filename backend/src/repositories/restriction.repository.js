@@ -63,15 +63,22 @@ const restrictionRepository = {
   },
 
   async listAllByEvent(eventId) {
-    const res = await db.query({
-      TableName: db.tables.main,
-      KeyConditionExpression: 'PK = :pk AND begins_with(SK, :skPrefix)',
-      ExpressionAttributeValues: {
-        ':pk': `EVENT#${eventId}`,
-        ':skPrefix': 'RESTRICTION#'
-      }
-    });
-    return (res.Items || []).map(stripKeys);
+    const items = [];
+    let ExclusiveStartKey;
+    do {
+      const res = await db.query({
+        TableName: db.tables.main,
+        KeyConditionExpression: 'PK = :pk AND begins_with(SK, :skPrefix)',
+        ExpressionAttributeValues: {
+          ':pk': `EVENT#${eventId}`,
+          ':skPrefix': 'RESTRICTION#'
+        },
+        ...(ExclusiveStartKey ? { ExclusiveStartKey } : {})
+      });
+      items.push(...(res.Items || []).map(stripKeys));
+      ExclusiveStartKey = res.LastEvaluatedKey;
+    } while (ExclusiveStartKey);
+    return items;
   },
 
   async delete(eventId, userId, cannotDrawUserId) {

@@ -52,6 +52,7 @@ export function AdminInfrastructurePage() {
     analyticsService
       .getSystemMonitoring()
       .then(setData)
+      .catch(() => setData(null))
       .finally(() => setLoading(false));
   }, []);
 

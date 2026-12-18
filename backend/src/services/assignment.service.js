@@ -93,8 +93,8 @@ const assignmentService = {
       );
     }
 
-    const [{ items: activeParticipants }, restrictions] = await Promise.all([
-      participantRepository.listByEvent(eventId, { status: 'ACTIVE', limit: 200 }),
+    const [activeParticipants, restrictions] = await Promise.all([
+      participantRepository.listAllByEvent(eventId, { status: 'ACTIVE' }),
       restrictionRepository.listAllByEvent(eventId)
     ]);
 
@@ -218,8 +218,8 @@ const assignmentService = {
       );
     }
 
-    const [{ items: participants }, restrictions] = await Promise.all([
-      participantRepository.listByEvent(eventId, { limit: 200 }),
+    const [participants, restrictions] = await Promise.all([
+      participantRepository.listAllByEvent(eventId),
       restrictionRepository.listAllByEvent(eventId)
     ]);
 
@@ -291,8 +291,8 @@ const assignmentService = {
       throw new AppError('Draw is frozen. Pass forceReassign=true to override.', 409, 'DRAW_FROZEN');
     }
 
-    const [{ items: activeParticipants }, restrictions] = await Promise.all([
-      participantRepository.listByEvent(eventId, { status: 'ACTIVE', limit: 200 }),
+    const [activeParticipants, restrictions] = await Promise.all([
+      participantRepository.listAllByEvent(eventId, { status: 'ACTIVE' }),
       restrictionRepository.listAllByEvent(eventId)
     ]);
 

@@ -38,6 +38,9 @@ export function OrganizerOverviewPage() {
         setEvents(evts);
         setActivity(feed);
       })
+      .catch(() => {
+        // handled via empty state
+      })
       .finally(() => {
         if (active) setLoading(false);
       });

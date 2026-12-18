@@ -68,11 +68,14 @@ export function ParticipantsPage() {
   });
 
   useEffect(() => {
-    eventsService.list().then((evts) => {
-      setEvents(evts);
-      if (evts[0]) setSelectedEventId(evts[0].id);
-      else setLoading(false);
-    });
+    eventsService
+      .list()
+      .then((evts) => {
+        setEvents(evts);
+        if (evts[0]) setSelectedEventId(evts[0].id);
+        else setLoading(false);
+      })
+      .catch(() => setLoading(false));
   }, []);
 
   const loadParticipants = async (eventId: string) => {
@@ -81,6 +84,12 @@ export function ParticipantsPage() {
     try {
       const list = await participantsService.list(eventId);
       setParticipants(list);
+    } catch (err) {
+      showToast({
+        title: 'Failed to load participants',
+        description: err instanceof Error ? err.message : 'Unable to load participants.',
+        variant: 'error',
+      });
     } finally {
       setLoading(false);
     }

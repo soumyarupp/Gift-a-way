@@ -95,6 +95,12 @@ export function EventsPage() {
     try {
       const data = await eventsService.list();
       setEvents(data);
+    } catch (err) {
+      showToast({
+        title: 'Failed to load events',
+        description: err instanceof Error ? err.message : 'Unable to load events.',
+        variant: 'error',
+      });
     } finally {
       setLoading(false);
     }
@@ -202,9 +208,17 @@ export function EventsPage() {
   };
 
   const handleArchive = async (evt: SecretSantaEvent) => {
-    await eventsService.update(evt.id, { status: 'Archived' });
-    showToast({ title: 'Event archived', description: evt.name, variant: 'info' });
-    await loadEvents();
+    try {
+      await eventsService.update(evt.id, { status: 'Archived' });
+      showToast({ title: 'Event archived', description: evt.name, variant: 'info' });
+      await loadEvents();
+    } catch (err) {
+      showToast({
+        title: 'Archive failed',
+        description: err instanceof Error ? err.message : 'Unable to archive event.',
+        variant: 'error',
+      });
+    }
   };
 
   const handleDelete = async () => {
@@ -215,6 +229,12 @@ export function EventsPage() {
       showToast({ title: 'Event deleted', description: deleteTarget.name, variant: 'info' });
       setDeleteTarget(null);
       await loadEvents();
+    } catch (err) {
+      showToast({
+        title: 'Delete failed',
+        description: err instanceof Error ? err.message : 'Unable to delete event.',
+        variant: 'error',
+      });
     } finally {
       setSaving(false);
     }

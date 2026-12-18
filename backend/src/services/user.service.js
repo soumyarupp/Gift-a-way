@@ -36,12 +36,11 @@ const userService = {
 
     let profile = await userRepository.findById(tokens.userId);
     if (!profile) {
-      const decoded = await cognitoProvider.verifyAccessToken(tokens.accessToken);
       profile = await userRepository.create({
         userId: tokens.userId,
-        name: decoded.name || email.split('@')[0],
-        email: email.toLowerCase(),
-        city: ''
+        name: tokens.name || email.split('@')[0],
+        email: (tokens.email || email).toLowerCase(),
+        city: tokens.city || ''
       });
     }
 
@@ -55,6 +54,14 @@ const userService = {
         tokenType: tokens.tokenType
       }
     };
+  },
+
+  async forgotPassword({ email }) {
+    return cognitoProvider.forgotPassword({ email });
+  },
+
+  async resetPassword({ email, code, newPassword }) {
+    return cognitoProvider.confirmForgotPassword({ email, code, newPassword });
   },
 
   async refresh({ refreshToken, email }) {

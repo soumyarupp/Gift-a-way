@@ -222,6 +222,9 @@ Resources:
                 - cognito-idp:ResendConfirmationCode
                 - cognito-idp:InitiateAuth
                 - cognito-idp:GlobalSignOut
+                - cognito-idp:ForgotPassword
+                - cognito-idp:ConfirmForgotPassword
+                - cognito-idp:GetUser
               Resource: !GetAtt GiftAWayUserPool.Arn
       Events:
         ApiProxy:
@@ -237,16 +240,55 @@ Resources:
             Path: /
             Method: ANY
 
+  GiftAWayReminderFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub 'gift-a-way-reminders-${EnvironmentName}'
+      CodeUri: ../
+      Handler: src/scheduled/reminder.handler
+      Timeout: 60
+      Policies:
+        # Least-privilege: only Main table (no access to isolated Assignments table) + SES SendEmail
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action:
+                - dynamodb:GetItem
+                - dynamodb:PutItem
+                - dynamodb:UpdateItem
+                - dynamodb:Query
+              Resource:
+                - !GetAtt GiftAWayMainTable.Arn
+                - !Sub '${GiftAWayMainTable.Arn}/index/*'
+            - Effect: Allow
+              Action:
+                - ses:SendEmail
+                - ses:SendRawEmail
+              Resource: '*'
+      Events:
+        DailyReminderSchedule:
+          Type: Schedule
+          Properties:
+            Schedule: rate(1 day)
+            Description: Daily scheduled Secret Santa reminder dispatcher
+            Enabled: true
+
   GiftAWayLogGroup:
     Type: AWS::Logs::LogGroup
     Properties:
       LogGroupName: !Sub '/aws/lambda/${GiftAWayApiFunction}'
       RetentionInDays: 14
 
+  GiftAWayReminderLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${GiftAWayReminderFunction}'
+      RetentionInDays: 14
+
 Outputs:
   ApiEndpointUrl:
     Description: Base URL for the deployed Gift-a-way REST API
-    Value: !Sub 'https://${GiftAWayApi}.execute-api.${AWS::Region}.amazonaws.com/${EnvironmentName}/api/v1'
+    Value: !Sub 'https://${GiftAWayApi}.execute-api.${AWS::Region}.amazonaws.com/${EnvironmentName}/v1'
   CognitoUserPoolId:
     Description: Cognito User Pool ID
     Value: !Ref GiftAWayUserPool

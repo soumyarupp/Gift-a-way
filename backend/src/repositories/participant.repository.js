@@ -76,6 +76,17 @@ const participantRepository = {
     };
   },
 
+  async listAllByEvent(eventId, { status = null } = {}) {
+    const items = [];
+    let cursor = null;
+    do {
+      const page = await this.listByEvent(eventId, { status, limit: 200, cursor });
+      items.push(...page.items);
+      cursor = page.nextCursor;
+    } while (cursor);
+    return items;
+  },
+
   async listEventsForUser(userId, { limit = 50, cursor = null } = {}) {
     const queryParams = {
       TableName: db.tables.main,

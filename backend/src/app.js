@@ -13,6 +13,7 @@ import participantRoutes from './routes/participant.routes.js';
 import wishlistRoutes from './routes/wishlist.routes.js';
 import restrictionRoutes from './routes/restriction.routes.js';
 import assignmentRoutes from './routes/assignment.routes.js';
+import v1Routes from './v1/v1.routes.js';
 
 const app = express();
 
@@ -25,11 +26,10 @@ app.use(
       if (!origin || env.corsOrigins.includes('*') || env.corsOrigins.includes(origin)) {
         return callback(null, true);
       }
-      return callback(new Error('Not allowed by CORS'));
+      return callback(null, false);
     },
     methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'X-Idempotency-Key'],
-    credentials: true
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Idempotency-Key']
   })
 );
 
@@ -50,6 +50,7 @@ if (env.nodeEnv !== 'test') {
     }
   });
   app.use('/api', apiLimiter);
+  app.use('/v1', apiLimiter);
 }
 
 app.use((req, res, next) => {
@@ -86,6 +87,8 @@ const healthHandler = (req, res) => {
 
 app.get('/health', healthHandler);
 app.get('/api/v1/health', healthHandler);
+
+app.use('/v1', v1Routes);
 
 app.use('/api/v1/auth', authRouter);
 app.use('/api/v1/users', userRouter);

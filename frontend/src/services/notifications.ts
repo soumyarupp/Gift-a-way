@@ -1,11 +1,9 @@
 import { ENV } from '@/config/env';
-import { mockBackendStore } from '@/mock-data/mockBackendStore';
 import type { NotificationItem, UserRole } from '@/types';
-import { awsRequest, isMockMode } from './api';
+import { awsRequest } from './api';
 
 export const notificationsService = {
-  async list(role?: UserRole, userEmail?: string): Promise<NotificationItem[]> {
-    if (isMockMode()) return mockBackendStore.getNotifications(role, userEmail);
+  async list(_role?: UserRole, _userEmail?: string): Promise<NotificationItem[]> {
     return awsRequest<NotificationItem[]>(ENV.ENDPOINTS.NOTIFICATIONS);
   },
 
@@ -17,7 +15,6 @@ export const notificationsService = {
     subject: string;
     message: string;
   }): Promise<NotificationItem> {
-    if (isMockMode()) return mockBackendStore.sendNotification(payload);
     return awsRequest<NotificationItem>(ENV.ENDPOINTS.NOTIFICATIONS, {
       method: 'POST',
       body: JSON.stringify(payload),
@@ -25,7 +22,6 @@ export const notificationsService = {
   },
 
   async markRead(id: string): Promise<void> {
-    if (isMockMode()) return mockBackendStore.markNotificationRead(id);
     return awsRequest<void>(`${ENV.ENDPOINTS.NOTIFICATIONS}/${id}/read`, { method: 'PUT' });
   },
 };
