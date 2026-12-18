@@ -188,7 +188,7 @@ export function EventsPage() {
   };
 
   const handleCopyInvite = async (evt: SecretSantaEvent) => {
-    const url = `${window.location.origin}/register?code=${evt.inviteCode}`;
+    const url = `${window.location.origin}/?code=${evt.inviteCode}`;
     try {
       await navigator.clipboard.writeText(url);
       setCopiedId(evt.id);

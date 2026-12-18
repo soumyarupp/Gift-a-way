@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
@@ -42,6 +42,12 @@ const STEPS = [
 
 export function LandingPage() {
   const { user, isAuthenticated } = useAuth();
+  const [searchParams] = useSearchParams();
+  const inviteCode = searchParams.get('code');
+
+  if (inviteCode) {
+    return <Navigate to={`/register?code=${encodeURIComponent(inviteCode)}`} replace />;
+  }
 
   const dashboardPath =
     user?.role === 'organizer'
