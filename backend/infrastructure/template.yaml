@@ -1,0 +1,261 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Gift-a-way Backend - Serverless Secret Santa Platform
+  (API Gateway + AWS Lambda + Express + DynamoDB + Cognito + SES + CloudWatch)
+
+Parameters:
+  EnvironmentName:
+    Type: String
+    Default: dev
+    AllowedValues: [dev, staging, prod]
+  CorsAllowedOrigins:
+    Type: String
+    Default: 'http://localhost:5173'
+  SesFromEmail:
+    Type: String
+    Default: 'noreply@gift-a-way.example.com'
+
+Globals:
+  Function:
+    Runtime: nodejs20.x
+    Timeout: 15
+    MemorySize: 512
+    Tracing: Active
+    Environment:
+      Variables:
+        NODE_ENV: production
+        STORAGE_MODE: aws
+        AUTH_MODE: aws
+        EMAIL_MODE: aws
+        DYNAMODB_MAIN_TABLE: !Ref GiftAWayMainTable
+        DYNAMODB_ASSIGNMENTS_TABLE: !Ref GiftAWayAssignmentsTable
+        COGNITO_USER_POOL_ID: !Ref GiftAWayUserPool
+        COGNITO_CLIENT_ID: !Ref GiftAWayUserPoolClient
+        SES_FROM_EMAIL: !Ref SesFromEmail
+        SES_REPLY_TO_EMAIL: !Ref SesFromEmail
+        CORS_ORIGINS: !Ref CorsAllowedOrigins
+        LOG_LEVEL: info
+
+Resources:
+  # =========================================================================
+  # Amazon DynamoDB Tables (Hybrid 2-Table Security Isolation Architecture)
+  # =========================================================================
+  GiftAWayMainTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub 'GiftAWayMain-${EnvironmentName}'
+      BillingMode: PAY_PER_REQUEST
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+      SSESpecification:
+        SSEEnabled: true
+      AttributeDefinitions:
+        - AttributeName: PK
+          AttributeType: S
+        - AttributeName: SK
+          AttributeType: S
+        - AttributeName: GSI1PK
+          AttributeType: S
+        - AttributeName: GSI1SK
+          AttributeType: S
+        - AttributeName: GSI2PK
+          AttributeType: S
+        - AttributeName: GSI2SK
+          AttributeType: S
+      KeySchema:
+        - AttributeName: PK
+          KeyType: HASH
+        - AttributeName: SK
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        - IndexName: GSI1
+          KeySchema:
+            - AttributeName: GSI1PK
+              KeyType: HASH
+            - AttributeName: GSI1SK
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+        - IndexName: GSI2
+          KeySchema:
+            - AttributeName: GSI2PK
+              KeyType: HASH
+            - AttributeName: GSI2SK
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+
+  GiftAWayAssignmentsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub 'GiftAWayAssignments-${EnvironmentName}'
+      BillingMode: PAY_PER_REQUEST
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+      SSESpecification:
+        SSEEnabled: true
+      AttributeDefinitions:
+        - AttributeName: PK
+          AttributeType: S
+        - AttributeName: SK
+          AttributeType: S
+        - AttributeName: GSI1PK
+          AttributeType: S
+        - AttributeName: GSI1SK
+          AttributeType: S
+      KeySchema:
+        - AttributeName: PK
+          KeyType: HASH
+        - AttributeName: SK
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        - IndexName: GSI1
+          KeySchema:
+            - AttributeName: GSI1PK
+              KeyType: HASH
+            - AttributeName: GSI1SK
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+
+  # =========================================================================
+  # Amazon Cognito User Pool & App Client
+  # =========================================================================
+  GiftAWayUserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: !Sub 'gift-a-way-users-${EnvironmentName}'
+      UsernameAttributes:
+        - email
+      AutoVerifiedAttributes:
+        - email
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 8
+          RequireUppercase: true
+          RequireLowercase: true
+          RequireNumbers: true
+          RequireSymbols: false
+      Schema:
+        - Name: email
+          AttributeDataType: String
+          Required: true
+          Mutable: true
+        - Name: name
+          AttributeDataType: String
+          Required: true
+          Mutable: true
+        - Name: city
+          AttributeDataType: String
+          Required: false
+          Mutable: true
+
+  GiftAWayUserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      ClientName: !Sub 'gift-a-way-web-client-${EnvironmentName}'
+      UserPoolId: !Ref GiftAWayUserPool
+      GenerateSecret: false
+      ExplicitAuthFlows:
+        - ALLOW_USER_PASSWORD_AUTH
+        - ALLOW_REFRESH_TOKEN_AUTH
+        - ALLOW_USER_SRP_AUTH
+      PreventUserExistenceErrors: ENABLED
+      AccessTokenValidity: 60
+      IdTokenValidity: 60
+      RefreshTokenValidity: 30
+      TokenValidityUnits:
+        AccessToken: minutes
+        IdToken: minutes
+        RefreshToken: days
+
+  # =========================================================================
+  # Amazon API Gateway + AWS Lambda
+  # =========================================================================
+  GiftAWayApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      Name: !Sub 'gift-a-way-api-${EnvironmentName}'
+      StageName: !Ref EnvironmentName
+      Cors:
+        AllowMethods: "'GET,POST,PATCH,PUT,DELETE,OPTIONS'"
+        AllowHeaders: "'Content-Type,Authorization,X-Idempotency-Key'"
+        AllowOrigin: !Sub "'${CorsAllowedOrigins}'"
+      MethodSettings:
+        - ResourcePath: '/*'
+          HttpMethod: '*'
+          ThrottlingBurstLimit: 50
+          ThrottlingRateLimit: 25
+
+  GiftAWayApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub 'gift-a-way-backend-${EnvironmentName}'
+      CodeUri: ../
+      Handler: src/lambda.handler
+      Policies:
+        # Least-privilege DynamoDB permissions scoped strictly to Gift-a-way tables
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action:
+                - dynamodb:GetItem
+                - dynamodb:PutItem
+                - dynamodb:UpdateItem
+                - dynamodb:DeleteItem
+                - dynamodb:Query
+              Resource:
+                - !GetAtt GiftAWayMainTable.Arn
+                - !Sub '${GiftAWayMainTable.Arn}/index/*'
+                - !GetAtt GiftAWayAssignmentsTable.Arn
+                - !Sub '${GiftAWayAssignmentsTable.Arn}/index/*'
+            - Effect: Allow
+              Action:
+                - ses:SendEmail
+                - ses:SendRawEmail
+              Resource: '*'
+            - Effect: Allow
+              Action:
+                - cognito-idp:SignUp
+                - cognito-idp:ConfirmSignUp
+                - cognito-idp:ResendConfirmationCode
+                - cognito-idp:InitiateAuth
+                - cognito-idp:GlobalSignOut
+              Resource: !GetAtt GiftAWayUserPool.Arn
+      Events:
+        ApiProxy:
+          Type: Api
+          Properties:
+            RestApiId: !Ref GiftAWayApi
+            Path: /{proxy+}
+            Method: ANY
+        ApiRoot:
+          Type: Api
+          Properties:
+            RestApiId: !Ref GiftAWayApi
+            Path: /
+            Method: ANY
+
+  GiftAWayLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${GiftAWayApiFunction}'
+      RetentionInDays: 14
+
+Outputs:
+  ApiEndpointUrl:
+    Description: Base URL for the deployed Gift-a-way REST API
+    Value: !Sub 'https://${GiftAWayApi}.execute-api.${AWS::Region}.amazonaws.com/${EnvironmentName}/api/v1'
+  CognitoUserPoolId:
+    Description: Cognito User Pool ID
+    Value: !Ref GiftAWayUserPool
+  CognitoClientId:
+    Description: Cognito App Client ID
+    Value: !Ref GiftAWayUserPoolClient
+  MainTableName:
+    Description: DynamoDB Main Table Name
+    Value: !Ref GiftAWayMainTable
+  AssignmentsTableName:
+    Description: DynamoDB Assignments Table Name
+    Value: !Ref GiftAWayAssignmentsTable
