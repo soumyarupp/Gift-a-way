@@ -56,7 +56,7 @@ export function SantaSortLogo({
               inverted ? 'text-christmas-snow' : 'text-christmas-navy'
             )}
           >
-            Santa<span className="text-christmas-red">Sort</span>
+            Gift-<span className="text-christmas-red">A-Way</span>
           </span>
           <span
             className={cn(
@@ -241,11 +241,11 @@ export function WinterLandscapeSvg({ className }: { className?: string }) {
     >
       <path
         d="M0 135C180 85 360 145 560 110C780 72 960 130 1200 95V180H0V135Z"
-        fill="rgba(255, 253, 248, 0.14)"
+        fill="rgba(206, 234, 253, 0.22)"
       />
       <path
         d="M0 155C220 115 410 165 650 135C860 108 1030 152 1200 130V180H0V155Z"
-        fill="#FFFDF8"
+        fill="#F5FAFF"
       />
     </svg>
   );
@@ -295,16 +295,88 @@ export function TwinklingLightsGarland({ className }: { className?: string }) {
   );
 }
 
+export function SnowflakeIcon({
+  className,
+  stroke = 'currentColor',
+}: {
+  className?: string;
+  stroke?: string;
+}) {
+  return (
+    <svg viewBox="0 0 64 64" className={className} fill="none" aria-hidden="true">
+      <g stroke={stroke} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <line x1="32" y1="4" x2="32" y2="60" />
+        <line x1="7.8" y1="18" x2="56.2" y2="46" />
+        <line x1="56.2" y1="18" x2="7.8" y2="46" />
+        {/* Branch tips */}
+        <path d="M26 11L32 17L38 11" />
+        <path d="M26 53L32 47L38 53" />
+        <path d="M12 25L19 24.5L17.5 17.5" />
+        <path d="M52 39L45 39.5L46.5 46.5" />
+        <path d="M52 25L45 24.5L46.5 17.5" />
+        <path d="M12 39L19 39.5L17.5 46.5" />
+        {/* Center crystal */}
+        <polygon points="32,24 39,28 39,36 32,40 25,36 25,28" strokeWidth="1.8" />
+      </g>
+    </svg>
+  );
+}
+
+export function SnowflakeBackdrop({
+  variant = 'dark',
+}: {
+  variant?: 'dark' | 'light';
+}) {
+  const stroke = variant === 'dark' ? 'rgba(202, 236, 255, 0.9)' : 'rgba(27, 107, 147, 0.22)';
+  const items = [
+    { top: '8%', left: '4%', size: 'w-28 h-28', opacity: variant === 'dark' ? 'opacity-15' : 'opacity-50', rotate: 'rotate-12' },
+    { top: '16%', right: '6%', size: 'w-36 h-36', opacity: variant === 'dark' ? 'opacity-15' : 'opacity-45', rotate: '-rotate-12' },
+    { top: '52%', left: '44%', size: 'w-44 h-44', opacity: variant === 'dark' ? 'opacity-10' : 'opacity-35', rotate: 'rotate-45' },
+    { bottom: '12%', left: '12%', size: 'w-20 h-20', opacity: variant === 'dark' ? 'opacity-20' : 'opacity-55', rotate: '-rotate-6' },
+    { bottom: '16%', right: '14%', size: 'w-24 h-24', opacity: variant === 'dark' ? 'opacity-15' : 'opacity-50', rotate: 'rotate-12' },
+    { top: '38%', left: '2%', size: 'w-14 h-14', opacity: variant === 'dark' ? 'opacity-20' : 'opacity-45', rotate: 'rotate-3' },
+  ];
+
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+      {variant === 'dark' && (
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(circle at 18% 22%, rgba(135, 210, 250, 0.22), transparent 48%), radial-gradient(circle at 82% 72%, rgba(168, 226, 255, 0.16), transparent 52%)',
+          }}
+        />
+      )}
+      {items.map((item, idx) => (
+        <div
+          key={idx}
+          className={cn('absolute', item.size, item.opacity, item.rotate)}
+          style={{
+            top: item.top,
+            bottom: item.bottom,
+            left: item.left,
+            right: item.right,
+          }}
+        >
+          <SnowflakeIcon className="h-full w-full" stroke={stroke} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function SnowfallOverlay({ count = 18 }: { count?: number }) {
   const flakes = useMemo(
     () =>
       Array.from({ length: count }, (_, idx) => ({
         id: idx,
         left: `${(idx * 100) / count + (idx % 3) * 1.5}%`,
-        size: 3 + (idx % 4) * 1.5,
+        size: idx % 3 === 0 ? 14 + (idx % 3) * 4 : 4 + (idx % 4) * 1.5,
+        isCrystal: idx % 3 === 0,
         duration: 9 + (idx % 6) * 2.2,
         delay: (idx % 7) * 1.3,
-        opacity: 0.35 + (idx % 4) * 0.12,
+        opacity: idx % 3 === 0 ? 0.45 + (idx % 3) * 0.14 : 0.4 + (idx % 4) * 0.12,
       })),
     [count]
   );
@@ -316,20 +388,37 @@ export function SnowfallOverlay({ count = 18 }: { count?: number }) {
       className="pointer-events-none absolute inset-0 overflow-hidden"
       aria-hidden="true"
     >
-      {flakes.map((flake) => (
-        <span
-          key={flake.id}
-          className="absolute -top-4 rounded-full bg-christmas-snow animate-snow-fall"
-          style={{
-            left: flake.left,
-            width: flake.size,
-            height: flake.size,
-            opacity: flake.opacity,
-            animationDuration: `${flake.duration}s`,
-            animationDelay: `${flake.delay}s`,
-          }}
-        />
-      ))}
+      {flakes.map((flake) =>
+        flake.isCrystal ? (
+          <div
+            key={flake.id}
+            className="absolute -top-6 text-sky-100 animate-snow-fall"
+            style={{
+              left: flake.left,
+              width: flake.size,
+              height: flake.size,
+              opacity: flake.opacity,
+              animationDuration: `${flake.duration}s`,
+              animationDelay: `${flake.delay}s`,
+            }}
+          >
+            <SnowflakeIcon className="h-full w-full" stroke="rgba(224, 244, 255, 0.95)" />
+          </div>
+        ) : (
+          <span
+            key={flake.id}
+            className="absolute -top-4 rounded-full bg-sky-100 animate-snow-fall"
+            style={{
+              left: flake.left,
+              width: flake.size,
+              height: flake.size,
+              opacity: flake.opacity,
+              animationDuration: `${flake.duration}s`,
+              animationDelay: `${flake.delay}s`,
+            }}
+          />
+        )
+      )}
     </div>
   );
 }

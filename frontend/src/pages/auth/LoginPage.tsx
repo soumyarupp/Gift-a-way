@@ -140,10 +140,7 @@ export function LoginPage() {
 
             {/* 1-Click Demo Role Access */}
             <div className="mt-5 rounded-2xl border border-christmas-gold/35 bg-christmas-cream/60 p-4">
-              <p className="text-xs font-bold uppercase tracking-wider text-christmas-navy/70">
-                Instant Demo Accounts (Hackathon Preview)
-              </p>
-              <div className="mt-3 grid gap-2.5 sm:grid-cols-3">
+              <div className="grid gap-2.5 sm:grid-cols-3">
                 <button
                   type="button"
                   disabled={submitting}

@@ -8,9 +8,9 @@
     --color-emerald: #176b45;
     --color-forest: #123c2d;
     --color-gold: #d6b76c;
-    --color-snow: #fffdf8;
-    --color-cream: #f5f0e6;
-    --color-navy: #17243a;
+    --color-snow: #f5faff;
+    --color-cream: #e9f3fb;
+    --color-navy: #12263f;
   }
 
   html {
@@ -19,8 +19,8 @@
 
   body {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    background-color: #fffdf8;
-    color: #17243a;
+    background-color: #f5faff;
+    color: #12263f;
   }
 
   h1,
@@ -38,6 +38,10 @@
 
   .card-festive-hover {
     @apply card-festive hover:border-christmas-gold/50 hover:shadow-festive;
+  }
+
+  .btn-arctic {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-christmas-arctic px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-christmas-arctic-dark focus:outline-none focus:ring-2 focus:ring-christmas-arctic/50 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .btn-emerald {

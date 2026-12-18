@@ -262,22 +262,6 @@ export function DashboardLayout() {
               <p className="text-xs font-semibold uppercase tracking-wider text-christmas-emerald">
                 {ROLE_LABELS[user.role]}
               </p>
-              <p className="text-xs text-christmas-navy/60 hidden sm:block">
-                AWS-Ready Architecture · {apiMode === 'mock' ? 'Demo Simulation Mode' : 'Live API Gateway'}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <Link
-              to="/"
-              className="rounded-xl border border-christmas-gold/35 bg-christmas-gold-light/60 px-3 py-1.5 text-xs font-semibold text-christmas-navy transition-colors hover:bg-christmas-gold-light"
-            >
-              Landing Page
-            </Link>
-            <div className="hidden sm:flex items-center gap-2 rounded-full border border-christmas-emerald/25 bg-christmas-emerald-light px-3 py-1 text-xs font-semibold text-christmas-emerald">
-              <span className="h-2 w-2 rounded-full bg-christmas-emerald animate-pulse" />
-              Cognito Ready
             </div>
           </div>
         </header>
