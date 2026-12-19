@@ -14,7 +14,6 @@ import { Modal } from '@/components/ui/Modal';
 import { authService } from '@/services/auth';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
-import { cn } from '@/utils/cn';
 
 const registerSchema = z.object({
   name: z.string().min(2, 'Full name is required'),
@@ -51,8 +50,6 @@ export function RegisterPage() {
   const {
     register,
     handleSubmit,
-    watch,
-    setValue,
     formState: { errors },
   } = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
@@ -61,8 +58,6 @@ export function RegisterPage() {
       inviteCode: searchParams.get('code') || (ENV.ENABLE_DEMO_MODE ? 'SNOW-ENG-2026' : ''),
     },
   });
-
-  const selectedRole = watch('role');
 
   const onSubmit = async (values: RegisterFormValues) => {
     setSubmitting(true);
@@ -180,35 +175,6 @@ export function RegisterPage() {
             </div>
 
             <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4">
-              {/* Role Picker */}
-              <div>
-                <span className="block text-xs font-semibold text-christmas-navy mb-2">
-                  Select Your Role
-                </span>
-                <div className="grid grid-cols-2 gap-3">
-                  {(['participant', 'organizer'] as const).map((r) => (
-                    <button
-                      key={r}
-                      type="button"
-                      onClick={() => setValue('role', r)}
-                      className={cn(
-                        'rounded-xl border p-3 text-left transition-all',
-                        selectedRole === r
-                          ? 'border-christmas-emerald bg-christmas-emerald-light/70 ring-1 ring-christmas-emerald'
-                          : 'border-christmas-navy/15 bg-white hover:border-christmas-gold'
-                      )}
-                    >
-                      <p className="text-sm font-bold capitalize text-christmas-navy">{r}</p>
-                      <p className="text-[11px] text-christmas-navy/65 mt-0.5">
-                        {r === 'organizer'
-                          ? 'Create events & run smart matching'
-                          : 'Join events, build wishlist & reveal match'}
-                      </p>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label htmlFor="reg-name" className="block text-xs font-semibold text-christmas-navy mb-1.5">
@@ -279,22 +245,20 @@ export function RegisterPage() {
                   )}
                 </div>
 
-                {selectedRole === 'participant' && (
-                  <div>
-                    <label htmlFor="reg-code" className="block text-xs font-semibold text-christmas-navy mb-1.5">
-                      Event Invite Code (Optional)
-                    </label>
-                    <div className="relative">
-                      <Ticket className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-christmas-navy/40" />
-                      <input
-                        id="reg-code"
-                        {...register('inviteCode')}
-                        className="input-festive pl-10 font-mono uppercase"
-                        placeholder="SNOW-ENG-2026"
-                      />
-                    </div>
+                <div>
+                  <label htmlFor="reg-code" className="block text-xs font-semibold text-christmas-navy mb-1.5">
+                    Event Invite Code (Optional)
+                  </label>
+                  <div className="relative">
+                    <Ticket className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-christmas-navy/40" />
+                    <input
+                      id="reg-code"
+                      {...register('inviteCode')}
+                      className="input-festive pl-10 font-mono uppercase"
+                      placeholder="SNOW-ENG-2026"
+                    />
                   </div>
-                )}
+                </div>
               </div>
 
               <button type="submit" disabled={submitting} className="btn-gold w-full py-3">
