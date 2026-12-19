@@ -751,14 +751,19 @@ export const listOrganizerWishlists = asyncHandler(async (req, res) => {
 // ---- NOTIFICATIONS ----
 
 export const listNotifications = asyncHandler(async (req, res) => {
-  if (req.v1User.role === 'participant') {
-    const list = await v1Repository.listNotificationsForEmail(req.v1User.email);
-    return res.status(200).json(list);
-  }
-  if (req.v1User.role === 'admin') {
+  const scope = String(req.query.scope || '').toLowerCase();
+  if (req.v1User.role === 'admin' && scope !== 'participant') {
     const events = await v1Repository.listAllEvents();
     const lists = await Promise.all(events.map((e) => v1Repository.listNotificationsForEvent(e.id)));
     return res.status(200).json(lists.flat().sort((a, b) => b.sentAt.localeCompare(a.sentAt)));
+  }
+  if (scope === 'organizer') {
+    const list = await v1Repository.listNotificationsForOrganizer(req.v1User.id);
+    return res.status(200).json(list);
+  }
+  if (scope === 'participant' || req.v1User.role === 'participant') {
+    const list = await v1Repository.listNotificationsForEmail(req.v1User.email);
+    return res.status(200).json(list);
   }
   const list = await v1Repository.listNotificationsForOrganizer(req.v1User.id);
   return res.status(200).json(list);

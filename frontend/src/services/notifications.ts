@@ -3,8 +3,9 @@ import type { NotificationItem, UserRole } from '@/types';
 import { awsRequest } from './api';
 
 export const notificationsService = {
-  async list(_role?: UserRole, _userEmail?: string): Promise<NotificationItem[]> {
-    return awsRequest<NotificationItem[]>(ENV.ENDPOINTS.NOTIFICATIONS);
+  async list(role?: UserRole, _userEmail?: string): Promise<NotificationItem[]> {
+    const query = role ? `?scope=${encodeURIComponent(role)}` : '';
+    return awsRequest<NotificationItem[]>(`${ENV.ENDPOINTS.NOTIFICATIONS}${query}`);
   },
 
   async send(payload: {

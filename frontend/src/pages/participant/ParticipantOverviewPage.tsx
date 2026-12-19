@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Calendar, Clock, Gift, HeartHandshake, Sparkles, Ticket } from 'lucide-react';
+import { ArrowRight, Calendar, CalendarPlus, Clock, Gift, HeartHandshake, Sparkles, Ticket } from 'lucide-react';
 import {
   SnowfallOverlay,
   WrappedGiftIllustration,
@@ -142,6 +142,13 @@ export function ParticipantOverviewPage() {
                 <Ticket className="h-4 w-4 text-christmas-gold" />
                 Join Event with Code
               </button>
+              <Link
+                to="/organizer/events?create=1"
+                className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white hover:bg-white/20 transition-colors"
+              >
+                <CalendarPlus className="h-4 w-4 text-christmas-gold" />
+                Organize an Event
+              </Link>
             </div>
           </div>
 

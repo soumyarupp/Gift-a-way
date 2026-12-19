@@ -56,7 +56,7 @@ export function AppRouter() {
       <Route
         path="/organizer"
         element={
-          <ProtectedRoute allowedRoles={['organizer']}>
+          <ProtectedRoute allowedRoles={['organizer', 'participant']}>
             <DashboardLayout />
           </ProtectedRoute>
         }
@@ -77,7 +77,7 @@ export function AppRouter() {
       <Route
         path="/participant"
         element={
-          <ProtectedRoute allowedRoles={['participant']}>
+          <ProtectedRoute allowedRoles={['participant', 'organizer']}>
             <DashboardLayout />
           </ProtectedRoute>
         }

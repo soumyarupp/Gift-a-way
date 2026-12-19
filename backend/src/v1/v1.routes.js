@@ -59,51 +59,53 @@ router.get('/users/me', getMyProfileV1);
 router.put('/users/me', updateMyProfileV1);
 router.patch('/users/me', updateMyProfileV1);
 
+const allowOrganizerAccess = requireV1Role('organizer', 'participant', 'admin');
+
 // Events (static segments before :eventId)
 router.get('/events/me', ctrl.getMyEvents);
 router.post('/events/join', ctrl.joinByCode);
-router.get('/events/dropout/history', requireV1Role('organizer', 'admin'), ctrl.getReassignmentHistory);
+router.get('/events/dropout/history', allowOrganizerAccess, ctrl.getReassignmentHistory);
 
-router.get('/events', requireV1Role('organizer', 'admin'), ctrl.listEvents);
-router.post('/events', requireV1Role('organizer', 'admin'), ctrl.createEvent);
+router.get('/events', allowOrganizerAccess, ctrl.listEvents);
+router.post('/events', allowOrganizerAccess, ctrl.createEvent);
 router.get('/events/:eventId', ctrl.getEventById);
-router.put('/events/:eventId', requireV1Role('organizer', 'admin'), ctrl.updateEvent);
-router.patch('/events/:eventId', requireV1Role('organizer', 'admin'), ctrl.updateEvent);
-router.delete('/events/:eventId', requireV1Role('organizer', 'admin'), ctrl.deleteEvent);
-router.post('/events/:eventId/invite', requireV1Role('organizer', 'admin'), ctrl.inviteParticipantsByEmail);
-router.post('/events/:eventId/remind', requireV1Role('organizer', 'admin'), ctrl.remindEventParticipants);
+router.put('/events/:eventId', allowOrganizerAccess, ctrl.updateEvent);
+router.patch('/events/:eventId', allowOrganizerAccess, ctrl.updateEvent);
+router.delete('/events/:eventId', allowOrganizerAccess, ctrl.deleteEvent);
+router.post('/events/:eventId/invite', allowOrganizerAccess, ctrl.inviteParticipantsByEmail);
+router.post('/events/:eventId/remind', allowOrganizerAccess, ctrl.remindEventParticipants);
 
 // Participants
-router.get('/events/:eventId/participants', requireV1Role('organizer', 'admin'), ctrl.listParticipants);
-router.post('/events/:eventId/participants', requireV1Role('organizer', 'admin'), ctrl.addParticipant);
+router.get('/events/:eventId/participants', allowOrganizerAccess, ctrl.listParticipants);
+router.post('/events/:eventId/participants', allowOrganizerAccess, ctrl.addParticipant);
 router.put(
   '/events/:eventId/participants/:participantId',
-  requireV1Role('organizer', 'admin'),
+  allowOrganizerAccess,
   ctrl.updateParticipant
 );
 router.delete(
   '/events/:eventId/participants/:participantId',
-  requireV1Role('organizer', 'admin'),
+  allowOrganizerAccess,
   ctrl.deleteParticipant
 );
 
 // Restrictions
-router.get('/events/:eventId/restrictions', requireV1Role('organizer', 'admin'), ctrl.listRestrictions);
-router.post('/events/:eventId/restrictions', requireV1Role('organizer', 'admin'), ctrl.addRestriction);
+router.get('/events/:eventId/restrictions', allowOrganizerAccess, ctrl.listRestrictions);
+router.post('/events/:eventId/restrictions', allowOrganizerAccess, ctrl.addRestriction);
 router.delete(
   '/events/:eventId/restrictions/:restrictionId',
-  requireV1Role('organizer', 'admin'),
+  allowOrganizerAccess,
   ctrl.deleteRestriction
 );
 
 // Matching & Dropouts
-router.get('/events/:eventId/matching/status', requireV1Role('organizer', 'admin'), ctrl.getMatchingStatus);
-router.post('/events/:eventId/matching/generate', requireV1Role('organizer', 'admin'), ctrl.generateMatching);
-router.post('/events/:eventId/dropout', requireV1Role('organizer', 'admin'), ctrl.processDropout);
-router.get('/events/:eventId/dropout/history', requireV1Role('organizer', 'admin'), ctrl.getReassignmentHistory);
+router.get('/events/:eventId/matching/status', allowOrganizerAccess, ctrl.getMatchingStatus);
+router.post('/events/:eventId/matching/generate', allowOrganizerAccess, ctrl.generateMatching);
+router.post('/events/:eventId/dropout', allowOrganizerAccess, ctrl.processDropout);
+router.get('/events/:eventId/dropout/history', allowOrganizerAccess, ctrl.getReassignmentHistory);
 
 // Organizer Wishlist Monitoring
-router.get('/events/:eventId/wishlists', requireV1Role('organizer', 'admin'), ctrl.listOrganizerWishlists);
+router.get('/events/:eventId/wishlists', allowOrganizerAccess, ctrl.listOrganizerWishlists);
 
 // Participant Private Assignment
 router.get('/assignments/me', ctrl.getMyAssignment);
@@ -117,14 +119,14 @@ router.get('/wishlists/recipient', ctrl.getRecipientWishlist);
 
 // Notifications
 router.get('/notifications', ctrl.listNotifications);
-router.post('/notifications', requireV1Role('organizer', 'admin'), ctrl.sendNotification);
+router.post('/notifications', allowOrganizerAccess, ctrl.sendNotification);
 router.put('/notifications/:id/read', ctrl.markNotificationRead);
 
 // Analytics, Settings & Admin Monitoring
-router.get('/analytics', requireV1Role('organizer', 'admin'), ctrl.getAnalyticsOverview);
-router.get('/analytics/activity', requireV1Role('organizer', 'admin'), ctrl.getActivityFeed);
-router.get('/settings/organizer', requireV1Role('organizer', 'admin'), ctrl.getOrganizerSettings);
-router.put('/settings/organizer', requireV1Role('organizer', 'admin'), ctrl.updateOrganizerSettings);
+router.get('/analytics', allowOrganizerAccess, ctrl.getAnalyticsOverview);
+router.get('/analytics/activity', allowOrganizerAccess, ctrl.getActivityFeed);
+router.get('/settings/organizer', allowOrganizerAccess, ctrl.getOrganizerSettings);
+router.put('/settings/organizer', allowOrganizerAccess, ctrl.updateOrganizerSettings);
 router.get('/admin/monitoring', requireV1Role('admin'), ctrl.getSystemMonitoring);
 
 // 404 for unknown /v1 routes

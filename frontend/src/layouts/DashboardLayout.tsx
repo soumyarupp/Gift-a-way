@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Activity,
@@ -72,11 +72,19 @@ export function DashboardLayout() {
   const { user, logout, loginDemo } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
+  const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   if (!user) return null;
 
-  const navItems = ROLE_NAV_ITEMS[user.role];
+  const activeMode: UserRole = location.pathname.startsWith('/organizer')
+    ? 'organizer'
+    : location.pathname.startsWith('/participant')
+      ? 'participant'
+      : user.role;
+
+  const navItems = ROLE_NAV_ITEMS[activeMode];
+  const canSwitchWorkspace = user.role === 'participant' || user.role === 'organizer';
 
   const handleLogout = () => {
     logout();
@@ -114,8 +122,42 @@ export function DashboardLayout() {
         </Link>
         <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-christmas-gold/30 bg-white/10 px-3 py-1 text-[11px] font-semibold text-christmas-gold">
           <Sparkles className="h-3 w-3" />
-          {ROLE_LABELS[user.role]}
+          {ROLE_LABELS[activeMode]}
         </div>
+        {canSwitchWorkspace && (
+          <div className="mt-3 grid grid-cols-2 gap-1 rounded-xl border border-christmas-gold/25 bg-black/20 p-1">
+            <button
+              type="button"
+              onClick={() => {
+                navigate('/participant');
+                setMobileOpen(false);
+              }}
+              className={cn(
+                'rounded-lg px-2 py-1.5 text-[11px] font-semibold transition-colors',
+                activeMode === 'participant'
+                  ? 'bg-christmas-gold text-christmas-navy shadow-sm'
+                  : 'text-christmas-snow/80 hover:bg-white/10 hover:text-white'
+              )}
+            >
+              Participant
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                navigate('/organizer');
+                setMobileOpen(false);
+              }}
+              className={cn(
+                'rounded-lg px-2 py-1.5 text-[11px] font-semibold transition-colors',
+                activeMode === 'organizer'
+                  ? 'bg-christmas-gold text-christmas-navy shadow-sm'
+                  : 'text-christmas-snow/80 hover:bg-white/10 hover:text-white'
+              )}
+            >
+              Organizer
+            </button>
+          </div>
+        )}
       </div>
 
       <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Dashboard navigation">
@@ -258,7 +300,7 @@ export function DashboardLayout() {
             </button>
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-christmas-emerald">
-                {ROLE_LABELS[user.role]}
+                {ROLE_LABELS[activeMode]}
               </p>
             </div>
           </div>
