@@ -7,7 +7,6 @@ import {
   Edit3,
   MailPlus,
   Search,
-  Ticket,
   Trash2,
   UserPlus,
   Users,
@@ -17,7 +16,6 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
 import { Modal } from '@/components/ui/Modal';
 import { StatusBadge } from '@/components/ui/StatusBadge';
-import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { eventsService } from '@/services/events';
 import { notificationsService } from '@/services/notifications';
@@ -35,7 +33,6 @@ const participantSchema = z.object({
 type ParticipantFormValues = z.infer<typeof participantSchema>;
 
 export function ParticipantsPage() {
-  const { user } = useAuth();
   const { showToast } = useToast();
   const [events, setEvents] = useState<SecretSantaEvent[]>([]);
   const [selectedEventId, setSelectedEventId] = useState<string>('');
@@ -46,8 +43,6 @@ export function ParticipantsPage() {
   const [wishFilter, setWishFilter] = useState('ALL');
 
   const [modalOpen, setModalOpen] = useState(false);
-  const [joinModalOpen, setJoinModalOpen] = useState(false);
-  const [joinCodeInput, setJoinCodeInput] = useState('SNOW-ENG-2026');
   const [editing, setEditing] = useState<Participant | null>(null);
   const [removeTarget, setRemoveTarget] = useState<Participant | null>(null);
   const [saving, setSaving] = useState(false);
@@ -168,30 +163,6 @@ export function ParticipantsPage() {
     });
   };
 
-  const handleJoinByCode = async () => {
-    if (!user || !joinCodeInput.trim()) return;
-    setSaving(true);
-    try {
-      const joinedEvent = await participantsService.joinByCode(joinCodeInput, user);
-      showToast({
-        title: 'Joined event via code',
-        description: `Joined "${joinedEvent.name}".`,
-        variant: 'success',
-      });
-      setJoinModalOpen(false);
-      setSelectedEventId(joinedEvent.id);
-      await loadParticipants(joinedEvent.id);
-    } catch (err) {
-      showToast({
-        title: 'Invalid code',
-        description: err instanceof Error ? err.message : 'Failed to join.',
-        variant: 'error',
-      });
-    } finally {
-      setSaving(false);
-    }
-  };
-
   const handleRemove = async () => {
     if (!removeTarget || !selectedEventId) return;
     setSaving(true);
@@ -232,10 +203,6 @@ export function ParticipantsPage() {
         </div>
 
         <div className="flex flex-wrap gap-2.5">
-          <button type="button" onClick={() => setJoinModalOpen(true)} className="btn-outline">
-            <Ticket className="h-4 w-4 text-christmas-gold-dark" />
-            Join by Code
-          </button>
           <button
             type="button"
             onClick={() =>
@@ -461,37 +428,6 @@ export function ParticipantsPage() {
             </button>
           </div>
         </form>
-      </Modal>
-
-      {/* Join by Invite Code Modal */}
-      <Modal
-        open={joinModalOpen}
-        onClose={() => setJoinModalOpen(false)}
-        title="Join Event with Invite Code"
-        subtitle="Test joining an event as your current user via unique event code."
-        maxWidth="max-w-md"
-      >
-        <div className="space-y-4">
-          <div>
-            <label className="block text-xs font-semibold text-christmas-navy mb-1">
-              Event Invitation Code
-            </label>
-            <input
-              value={joinCodeInput}
-              onChange={(e) => setJoinCodeInput(e.target.value)}
-              className="input-festive font-mono uppercase"
-              placeholder="SNOW-ENG-2026"
-            />
-          </div>
-          <div className="flex justify-end gap-3">
-            <button type="button" onClick={() => setJoinModalOpen(false)} className="btn-outline">
-              Cancel
-            </button>
-            <button type="button" onClick={handleJoinByCode} disabled={saving} className="btn-gold">
-              {saving ? 'Joining...' : 'Join Event'}
-            </button>
-          </div>
-        </div>
       </Modal>
 
       <ConfirmDialog

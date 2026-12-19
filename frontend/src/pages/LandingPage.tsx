@@ -122,7 +122,7 @@ export function LandingPage() {
                   to="/login"
                   className="inline-flex items-center justify-center gap-2 rounded-xl border border-christmas-gold/45 bg-white/10 px-6 py-3.5 text-base font-semibold text-white backdrop-blur-sm transition-all hover:bg-white/20"
                 >
-                  Login / Try Demo
+                  Sign In
                 </Link>
               </div>
             </motion.div>
@@ -173,10 +173,6 @@ export function LandingPage() {
                 Four Simple Steps to a Joyful Exchange
               </h2>
             </div>
-            <Link to="/login" className="btn-arctic self-start">
-              Explore Live Demo
-              <ArrowRight className="h-4 w-4" />
-            </Link>
           </div>
 
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
