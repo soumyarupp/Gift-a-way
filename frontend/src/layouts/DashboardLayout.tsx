@@ -6,7 +6,6 @@ import {
   BarChart3,
   Bell,
   CalendarHeart,
-  Cloud,
   Gift,
   HeartHandshake,
   LayoutDashboard,
@@ -185,43 +184,32 @@ export function DashboardLayout() {
         })}
       </nav>
 
-      {/* Backend Status & Quick Role Switcher */}
+      {/* User Profile & Optional Demo Switcher */}
       <div className="border-t border-christmas-gold/20 p-4 space-y-3 bg-black/15">
-        <div className="rounded-xl border border-christmas-gold/25 bg-white/5 p-3">
-          <div className="flex items-center justify-between text-xs">
-            <span className="inline-flex items-center gap-1.5 font-semibold text-christmas-gold">
-              <Cloud className="h-3.5 w-3.5" />
-              Backend API
-            </span>
-            <span className="rounded-lg bg-christmas-emerald/30 px-2 py-0.5 text-[11px] font-semibold text-christmas-gold">
-              Connected
-            </span>
+        {ENV.ENABLE_DEMO_MODE && (
+          <div className="rounded-xl border border-christmas-gold/25 bg-white/5 p-3">
+            <p className="text-[11px] text-christmas-snow/65">
+              Quick Role Switcher:
+            </p>
+            <div className="mt-1.5 grid grid-cols-3 gap-1">
+              {(['organizer', 'participant', 'admin'] as UserRole[]).map((r) => (
+                <button
+                  key={r}
+                  type="button"
+                  onClick={() => handleQuickRoleSwitch(r)}
+                  className={cn(
+                    'rounded-lg px-1.5 py-1 text-[10px] font-semibold capitalize transition-colors',
+                    user.role === r
+                      ? 'bg-christmas-gold text-christmas-navy'
+                      : 'bg-white/10 text-christmas-snow/80 hover:bg-white/20'
+                  )}
+                >
+                  {r}
+                </button>
+              ))}
+            </div>
           </div>
-          {ENV.ENABLE_DEMO_MODE && (
-            <>
-              <p className="mt-1.5 text-[11px] text-christmas-snow/65">
-                Quick Role Switcher:
-              </p>
-              <div className="mt-1.5 grid grid-cols-3 gap-1">
-                {(['organizer', 'participant', 'admin'] as UserRole[]).map((r) => (
-                  <button
-                    key={r}
-                    type="button"
-                    onClick={() => handleQuickRoleSwitch(r)}
-                    className={cn(
-                      'rounded-lg px-1.5 py-1 text-[10px] font-semibold capitalize transition-colors',
-                      user.role === r
-                        ? 'bg-christmas-gold text-christmas-navy'
-                        : 'bg-white/10 text-christmas-snow/80 hover:bg-white/20'
-                    )}
-                  >
-                    {r}
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
-        </div>
+        )}
 
         <div className="flex items-center justify-between gap-2 px-1">
           <div className="flex items-center gap-2.5 min-w-0">
