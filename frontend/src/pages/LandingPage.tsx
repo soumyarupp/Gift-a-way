@@ -7,13 +7,12 @@ import {
   Sparkles,
 } from 'lucide-react';
 import {
-  ChristmasTreeIllustration,
+  SantaSleighIllustration,
   SantaSortLogo,
   SnowfallOverlay,
   SnowflakeBackdrop,
   TwinklingLightsGarland,
   WinterLandscapeSvg,
-  WrappedGiftIllustration,
 } from '@/components/christmas/ChristmasIllustrations';
 import { useAuth } from '@/context/AuthContext';
 
@@ -127,22 +126,17 @@ export function LandingPage() {
               </div>
             </motion.div>
 
-            {/* Hero Festive Illustrations */}
+            {/* Hero Santa Sleigh Animation */}
             <motion.div
               initial={{ opacity: 0, scale: 0.94 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.5, delay: 0.1 }}
               className="lg:col-span-5 relative flex flex-col items-center"
             >
-              <div className="relative flex items-end justify-center gap-2 rounded-3xl border border-sky-200/30 bg-white/10 p-6 sm:p-8 backdrop-blur-md shadow-2xl">
-                <ChristmasTreeIllustration className="h-52 w-40 sm:h-60 sm:w-48" />
-                <div className="-ml-6 flex flex-col items-center">
-                  <WrappedGiftIllustration className="h-44 w-44 sm:h-52 sm:w-52 animate-float-gentle" />
-                </div>
-              </div>
+              <SantaSleighIllustration className="w-full max-w-[520px] lg:w-[114%] lg:-ml-4" />
 
               {/* Warm Christmas greeting pill */}
-              <div className="mt-4 flex items-center gap-3 rounded-2xl border border-sky-200/60 bg-christmas-snow px-4 py-3 text-christmas-navy shadow-festive">
+              <div className="mt-2 flex items-center gap-3 rounded-2xl border border-sky-200/60 bg-christmas-snow px-4 py-3 text-christmas-navy shadow-festive">
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-christmas-red-light text-christmas-red">
                   <Gift className="h-5 w-5" />
                 </div>
